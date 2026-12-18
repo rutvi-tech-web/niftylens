@@ -514,7 +514,7 @@
             <p class="text-xs text-slate-400 mt-1">Track your favorite NSE, BSE &amp; Global stocks ? saved locally in your browser</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="wl-symbol" type="text" placeholder="e.g. RELIANCE.NS, AAPL"
+            <input id="wl-symbol" list="nl-stock-suggestions" type="text" placeholder="e.g. RELIANCE.NS, AAPL"
               class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-44" />
             <input id="wl-qty" type="number" min="0" step="1" placeholder="Qty (opt)"
               class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-24" />
@@ -522,6 +522,10 @@
             class="w-28 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
           <input id="wl-avg" type="number" min="0" step="0.01" placeholder="Avg Price"
               class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-24" />
+            <button onclick="openStockCompare()"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-sky-400 transition-colors">
+              &#9878; Compare
+            </button>
             <button onclick="exportWatchlistCSV()"
               class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-emerald-400 transition-colors">
               &#8681; Export CSV
@@ -1333,6 +1337,76 @@
       }
     }
 
+
+    function openStockCompare() {
+      const m = document.getElementById("nl-compare-modal");
+      if (m) {
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      }
+      const list = getWatchlist();
+      if (list.length >= 2) {
+        const a = document.getElementById("cmp-sym-a");
+        const b = document.getElementById("cmp-sym-b");
+        if (a && !a.value) a.value = list[0].symbol;
+        if (b && !b.value) b.value = list[1].symbol;
+      }
+    }
+    function closeStockCompare() {
+      const m = document.getElementById("nl-compare-modal");
+      if (m) {
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      }
+    }
+    async function runStockCompare() {
+      const out = document.getElementById("cmp-result");
+      let symA = (document.getElementById("cmp-sym-a").value || "").trim().toUpperCase();
+      let symB = (document.getElementById("cmp-sym-b").value || "").trim().toUpperCase();
+      if (!symA || !symB) {
+        out.innerHTML = '<p class="text-rose-400">Enter both stock symbols.</p>';
+        return;
+      }
+      const norm = s => (!s.includes(".") && !["AAPL","TSLA","MSFT","GOOG","AMZN","META","NVDA"].includes(s)) ? s + ".NS" : s;
+      symA = norm(symA);
+      symB = norm(symB);
+      out.innerHTML = '<p class="text-slate-400">Fetching live comparison...</p>';
+      try {
+        const [resA, resB] = await Promise.all([
+          fetch(`http://127.0.0.1:8000/api/stocks/search?symbol=${encodeURIComponent(symA)}&period=1d`),
+          fetch(`http://127.0.0.1:8000/api/stocks/search?symbol=${encodeURIComponent(symB)}&period=1d`)
+        ]);
+        const a = await resA.json();
+        const b = await resB.json();
+        const row = (label, va, vb) => `
+          <tr class="border-t border-slate-800">
+            <td class="py-2 text-slate-400">${label}</td>
+            <td class="py-2 text-right font-mono text-white">${va ?? "--"}</td>
+            <td class="py-2 text-right font-mono text-white">${vb ?? "--"}</td>
+          </tr>`;
+        out.innerHTML = `
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="text-slate-400">
+                <th class="text-left pb-2">Metric</th>
+                <th class="text-right pb-2 text-emerald-400">${a.symbol || symA}</th>
+                <th class="text-right pb-2 text-sky-400">${b.symbol || symB}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${row("Price", a.price, b.price)}
+              ${row("Prev Close", a.prev_close, b.prev_close)}
+              ${row("Change", a.change, b.change)}
+              ${row("Change %", a.change_pct != null ? a.change_pct + "%" : "--", b.change_pct != null ? b.change_pct + "%" : "--")}
+              ${row("Sector", a.sector || "--", b.sector || "--")}
+              ${row("Currency", a.currency || "--", b.currency || "--")}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        out.innerHTML = '<p class="text-rose-400">Error fetching comparison. Check backend & symbols.</p>';
+      }
+    }
+
     function renderWatchlist() {
       const tbody = document.getElementById("wl-tbody");
       if (!tbody) return;
@@ -1444,6 +1518,68 @@
 
     document.addEventListener("DOMContentLoaded", renderWatchlist);
   </script>
+
+
+  <!-- Stock Compare Modal -->
+  <div id="nl-compare-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xl rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-white">Compare Stocks</h3>
+        <button onclick="closeStockCompare()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <input id="cmp-sym-a" list="nl-stock-suggestions" type="text" placeholder="e.g. RELIANCE.NS"
+          class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500">
+        <input id="cmp-sym-b" list="nl-stock-suggestions" type="text" placeholder="e.g. TCS.NS"
+          class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500">
+      </div>
+      <button onclick="runStockCompare()"
+        class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-colors mb-4">
+        Compare Side-by-Side
+      </button>
+      <div id="cmp-result" class="text-sm text-slate-300"></div>
+    </div>
+  </div>
+
+
+  <!-- Autocomplete Stock Suggestions -->
+  <datalist id="nl-stock-suggestions">
+    <option value="RELIANCE.NS">Reliance Industries</option>
+    <option value="TCS.NS">Tata Consultancy Services</option>
+    <option value="HDFCBANK.NS">HDFC Bank</option>
+    <option value="ICICIBANK.NS">ICICI Bank</option>
+    <option value="INFY.NS">Infosys</option>
+    <option value="SBIN.NS">State Bank of India</option>
+    <option value="BHARTIARTL.NS">Bharti Airtel</option>
+    <option value="ITC.NS">ITC Limited</option>
+    <option value="LT.NS">Larsen & Toubro</option>
+    <option value="KOTAKBANK.NS">Kotak Mahindra Bank</option>
+    <option value="AXISBANK.NS">Axis Bank</option>
+    <option value="HINDUNILVR.NS">Hindustan Unilever</option>
+    <option value="ADANIENT.NS">Adani Enterprises</option>
+    <option value="ADANIPORTS.NS">Adani Ports & SEZ</option>
+    <option value="ADANIPOWER.NS">Adani Power</option>
+    <option value="ADANIGREEN.NS">Adani Green Energy</option>
+    <option value="TATAMOTORS.NS">Tata Motors</option>
+    <option value="TATASTEEL.NS">Tata Steel</option>
+    <option value="TATAPOWER.NS">Tata Power</option>
+    <option value="WIPRO.NS">Wipro</option>
+    <option value="HCLTECH.NS">HCL Technologies</option>
+    <option value="MARUTI.NS">Maruti Suzuki</option>
+    <option value="SUNPHARMA.NS">Sun Pharma</option>
+    <option value="TITAN.NS">Titan Company</option>
+    <option value="BAJFINANCE.NS">Bajaj Finance</option>
+    <option value="ASIANPAINT.NS">Asian Paints</option>
+    <option value="ZOMATO.NS">Zomato / Eternal</option>
+    <option value="JIOFIN.NS">Jio Financial Services</option>
+    <option value="AAPL">Apple Inc. (US)</option>
+    <option value="TSLA">Tesla Inc. (US)</option>
+    <option value="MSFT">Microsoft Corp. (US)</option>
+    <option value="GOOG">Alphabet / Google (US)</option>
+    <option value="AMZN">Amazon.com (US)</option>
+    <option value="NVDA">NVIDIA Corp. (US)</option>
+    <option value="META">Meta Platforms (US)</option>
+  </datalist>
 
 </body>
 </html>
