@@ -1,0 +1,1228 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NiftyLens — Indian & Global Market Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.08), transparent 32%),
+        radial-gradient(circle at 88% 4%, rgba(59, 130, 246, 0.09), transparent 36%),
+        #090d16;
+      color: #e2e8f0;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .card {
+      background: linear-gradient(180deg, rgba(19, 25, 38, 0.92), rgba(15, 20, 32, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.75);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(59, 130, 246, 0.10));
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+    .nav-idle {
+      color: #94a3b8;
+      border: 1px solid transparent;
+    }
+    .nav-idle:hover {
+      background: rgba(30, 41, 59, 0.55);
+      color: #f8fafc;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #263147; border-radius: 999px; }
+  </style>
+</head>
+<body class="h-screen flex overflow-hidden text-sm">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="w-64 shrink-0 bg-[#0b101b]/95 backdrop-blur border-r border-slate-800/80 flex flex-col justify-between hidden md:flex">
+    <div class="p-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-2 py-2 mb-6">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-blue-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/></svg>
+        </div>
+        <div>
+          <div class="text-base font-extrabold tracking-tight text-white">Nifty<span class="text-emerald-400">Lens</span></div>
+          <div class="text-[10px] font-medium text-slate-400 tracking-wider uppercase">Market Terminal</div>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-500 px-3 mb-2">Workspace</div>
+      <nav class="space-y-1.5">
+        <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn nav-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Overview
+        </button>
+        <button data-tab="search" onclick="switchTab('search')" class="tab-btn nav-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+          Stock Explorer
+        </button>
+        <button data-tab="options" onclick="switchTab('options')" class="tab-btn nav-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Options Chain
+        </button>
+        <button data-tab="news" onclick="switchTab('news')" class="tab-btn nav-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+          AI News Radar
+        </button>
+        <button data-tab="backtest" onclick="switchTab('backtest')" class="tab-btn nav-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Backtester
+        </button>
+        <button onclick="switchTab('watchlist')" id="nav-watchlist"
+          class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-all">
+          <span>&#11088;</span> Watchlist
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Live Card -->
+    <div class="p-4 border-t border-slate-800/80">
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-medium">Data Feed</span>
+          <span id="api-status" class="flex items-center gap-1.5 text-amber-400 font-mono text-[11px] font-semibold">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> INIT
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-1.5">NSE / BSE & Global Live</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <!-- TOP HEADER -->
+    <header class="h-16 shrink-0 bg-[#0b101b]/80 backdrop-blur-xl border-b border-slate-800/80 px-6 flex items-center justify-between gap-4 z-20">
+      <div class="relative w-full max-w-lg">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input id="global-search" type="text" autocomplete="off"
+          oninput="handleSuggest(this.value)"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); quickSearch(this.value); }"
+          placeholder="Search any company — RELIANCE, HDFC, AAPL, TSLA, Toyota..."
+          class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-900/90 border border-slate-700/70 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-500/15 transition" />
+        <div id="suggest-box" class="hidden absolute left-0 right-0 mt-2 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0 font-mono text-xs">
+        <div class="hidden sm:flex items-center gap-2.5 px-3 py-1.5 bg-slate-900/90 border border-slate-800 rounded-xl">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-400 text-[11px]">NIFTY</span>
+          <span id="nifty" class="text-white font-semibold">--</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-2.5 px-3 py-1.5 bg-slate-900/90 border border-slate-800 rounded-xl">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+          <span class="text-slate-400 text-[11px]">BANKNIFTY</span>
+          <span id="banknifty" class="text-white font-semibold">--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="flex-1 overflow-y-auto p-6 space-y-6">
+
+      <!-- TAB 1: OVERVIEW -->
+      <div id="view-overview" class="tab-view space-y-6 max-w-7xl mx-auto">
+        <!-- Hero Greeting -->
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-white tracking-tight">Indian Market Overview</h1>
+            <p class="text-xs text-slate-400 mt-1">Real-time indices, macro indicators & curated equity watchlist</p>
+          </div>
+          <span id="overview-asof" class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-400">Loading...</span>
+        </div>
+
+        <!-- Indices Cards with Sparklines -->
+        <div id="indices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Macro Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="card card-hover rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Brent Crude</div>
+              <div id="macro-crude" class="text-xl font-mono font-bold text-white mt-1">--</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] font-semibold">Energy</span>
+          </div>
+          <div class="card card-hover rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">USD / INR</div>
+              <div id="macro-usdinr" class="text-xl font-mono font-bold text-white mt-1">--</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-300 text-[11px] font-semibold">Forex</span>
+          </div>
+          <div class="card card-hover rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">RBI Repo Rate</div>
+              <div id="macro-repo" class="text-xl font-mono font-bold text-emerald-400 mt-1">--</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] font-semibold">Policy</span>
+          </div>
+        </div>
+
+        <!-- Fundamental Watchlist Table -->
+        <div class="card rounded-2xl overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Top Indian Equities — Fundamental Watchlist</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Click any company row to open live chart & detailed ratios</p>
+            </div>
+            <button onclick="switchTab('search')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition">Explore All →</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="text-slate-400 text-[11px] uppercase tracking-wider border-b border-slate-800/80 bg-slate-950/40">
+                  <th class="px-6 py-3">Company</th>
+                  <th class="px-6 py-3">Sector</th>
+                  <th class="px-6 py-3 text-right">P/E</th>
+                  <th class="px-6 py-3 text-right">ROE (%)</th>
+                  <th class="px-6 py-3">Investment Theme</th>
+                </tr>
+              </thead>
+              <tbody id="stocks-tbody" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: STOCK EXPLORER -->
+      <div id="view-search" class="tab-view hidden space-y-5 max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-bold text-white">Stock Explorer</h1>
+            <p class="text-xs text-slate-400">Live NSE, BSE & Global equities with multi-currency pricing</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] font-mono">
+            <button onclick="quickSearch('RELIANCE.NS')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/70 hover:border-emerald-400 text-white transition">RELIANCE</button>
+            <button onclick="quickSearch('ADANIPORTS.NS')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/70 hover:border-emerald-400 text-white transition">ADANIPORTS</button>
+            <button onclick="quickSearch('TCS.NS')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/70 hover:border-emerald-400 text-white transition">TCS</button>
+            <button onclick="quickSearch('AAPL')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/70 hover:border-sky-400 text-sky-300 transition">AAPL ($)</button>
+            <button onclick="quickSearch('TSLA')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/70 hover:border-sky-400 text-sky-300 transition">TSLA ($)</button>
+          </div>
+        </div>
+
+        <div id="search-status" class="hidden card rounded-xl px-4 py-3 text-xs text-amber-300 font-mono"></div>
+
+        <div id="stock-result" class="hidden space-y-5">
+          <div class="card rounded-2xl p-6 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 id="st-name" class="text-2xl font-bold text-white">--</h2>
+                <span id="st-exchange" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-blue-500/15 text-blue-400 border border-blue-500/30">NSE</span>
+              </div>
+              <p id="st-meta" class="text-xs text-slate-400 mt-1">--</p>
+            </div>
+            <div class="text-right font-mono">
+              <div id="st-price" class="text-3xl font-extrabold text-white">--</div>
+              <div id="st-change" class="text-sm font-semibold mt-0.5">--</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+            <div class="lg:col-span-3 card rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                  <div id="st-period-return" class="text-xs font-mono font-semibold">--</div>
+                  <div class="flex items-center gap-0.5 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[10px] font-mono">
+                    <button id="btn-chart-line" onclick="setChartType('line')" class="px-2 py-0.5 rounded bg-slate-800 text-white font-semibold">Line</button>
+                    <button id="btn-chart-candle" onclick="setChartType('candle')" class="px-2 py-0.5 rounded text-slate-400 hover:text-white">Candles</button>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                  <button data-period="1d" onclick="changePeriod('1d')" class="tf-btn px-3 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white transition">1D</button>
+                  <button data-period="1wk" onclick="changePeriod('1wk')" class="tf-btn px-3 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white transition">1W</button>
+                  <button data-period="1mo" onclick="changePeriod('1mo')" class="tf-btn px-3 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white transition">1M</button>
+                  <button data-period="6mo" onclick="changePeriod('6mo')" class="tf-btn px-3 py-1 rounded-lg text-[11px] font-mono bg-emerald-500 text-slate-950 font-bold transition">6M</button>
+                  <button data-period="1y" onclick="changePeriod('1y')" class="tf-btn px-3 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white transition">1Y</button>
+                  <button data-period="5y" onclick="changePeriod('5y')" class="tf-btn px-3 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white transition">5Y</button>
+                </div>
+              </div>
+              <div class="h-80 relative">
+                <canvas id="stockChart"></canvas>
+                <div id="candleChart" class="hidden w-full h-full"></div>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="card rounded-2xl p-5 grid grid-cols-2 gap-4 text-xs">
+                <div><div class="text-[10px] text-slate-400 uppercase font-semibold">Mkt Cap</div><div id="st-mcap" class="font-mono font-semibold text-white mt-1">--</div></div>
+                <div><div class="text-[10px] text-slate-400 uppercase font-semibold">P/E</div><div id="st-pe" class="font-mono font-semibold text-white mt-1">--</div></div>
+                <div><div class="text-[10px] text-slate-400 uppercase font-semibold">P/B</div><div id="st-pb" class="font-mono font-semibold text-white mt-1">--</div></div>
+                <div><div class="text-[10px] text-slate-400 uppercase font-semibold">ROE</div><div id="st-roe" class="font-mono font-semibold text-emerald-400 mt-1">--</div></div>
+                <div><div class="text-[10px] text-slate-400 uppercase font-semibold">52W H/L</div><div id="st-52w" class="font-mono text-[11px] text-white mt-1">--</div></div>
+                <div><div class="text-[10px] text-slate-400 uppercase font-semibold">Div / EPS</div><div id="st-div-eps" class="font-mono text-[11px] text-sky-300 mt-1">--</div></div>
+              </div>
+              <div class="card rounded-2xl p-5">
+                <div class="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mb-2">Business Profile</div>
+                <p id="st-summary" class="text-[11px] text-slate-300 leading-relaxed">--</p>
+                <a id="st-website" href="#" target="_blank" class="mt-3 inline-block text-xs font-semibold text-emerald-400 hover:underline hidden">Official Website →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: OPTIONS CHAIN -->
+      <div id="view-options" class="tab-view hidden space-y-5 max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-bold text-white">Options Chain & OI Analytics</h1>
+            <p class="text-xs text-slate-400">Put-Call Ratio, Max Pain & Strike-wise Open Interest</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-nifty" onclick="loadOptions('NIFTY')" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">NIFTY</button>
+            <button id="btn-banknifty" onclick="loadOptions('BANKNIFTY')" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 transition">BANKNIFTY</button>
+            <button onclick="loadOptions(currentOptionSymbol)" class="px-3.5 py-1.5 rounded-xl text-xs font-mono bg-slate-900 border border-slate-700 text-white hover:border-emerald-400 transition">↻</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
+          <div class="card rounded-2xl p-4"><div class="text-[10px] text-slate-400 uppercase">Spot / ATM</div><div id="opt-spot" class="text-xl font-bold text-white mt-1">--</div><div id="opt-atm" class="text-[11px] text-slate-400">ATM: --</div></div>
+          <div class="card rounded-2xl p-4"><div class="text-[10px] text-slate-400 uppercase">PCR</div><div id="opt-pcr" class="text-xl font-bold text-emerald-400 mt-1">--</div><div id="opt-signal" class="text-[11px]">--</div></div>
+          <div class="card rounded-2xl p-4"><div class="text-[10px] text-slate-400 uppercase">Max Pain</div><div id="opt-maxpain" class="text-xl font-bold text-amber-300 mt-1">--</div><div class="text-[11px] text-slate-400">Expiry magnet</div></div>
+          <div class="card rounded-2xl p-4"><div class="text-[10px] text-slate-400 uppercase">Call / Put OI</div><div id="opt-total-oi" class="text-sm font-semibold text-white mt-1.5">--</div><div id="opt-source" class="text-[10px] text-slate-500 mt-0.5">--</div></div>
+        </div>
+        <div class="card rounded-2xl p-5"><div class="h-60"><canvas id="oiChart"></canvas></div></div>
+        <div class="card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse text-xs font-mono">
+              <thead>
+                <tr class="bg-slate-950/60 text-slate-400 text-[10px] uppercase border-b border-slate-800">
+                  <th class="px-4 py-3 text-rose-400">Call OI</th>
+                  <th class="px-4 py-3">Chg OI</th>
+                  <th class="px-4 py-3">LTP</th>
+                  <th class="px-4 py-3 text-center text-white">Strike</th>
+                  <th class="px-4 py-3 text-left">LTP</th>
+                  <th class="px-4 py-3 text-left">Chg OI</th>
+                  <th class="px-4 py-3 text-left text-emerald-400">Put OI</th>
+                </tr>
+              </thead>
+              <tbody id="options-tbody" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: NO-CODE STRATEGY BACKTESTER -->
+      <div id="view-backtest" class="tab-view hidden space-y-5 max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-bold text-white">No-Code Strategy Backtester</h1>
+            <p class="text-xs text-slate-400">Test EMA Crossover or RSI strategies on any Indian or Global stock</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-semibold">Module 3 ? Live Engine</span>
+        </div>
+
+        <!-- Strategy Controls -->
+        <div class="card rounded-2xl p-5 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 items-end">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-semibold mb-1.5">Symbol</label>
+            <input id="bt-symbol" type="text" value="RELIANCE.NS" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-semibold mb-1.5">Strategy</label>
+            <select id="bt-strategy" onchange="toggleBtParams()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/70 text-xs text-white focus:outline-none focus:border-emerald-400">
+              <option value="ema_cross">EMA Crossover</option>
+              <option value="rsi">RSI Mean Reversion</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-semibold mb-1.5">Period</label>
+            <select id="bt-period" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400">
+              <option value="6mo">6 Months</option>
+              <option value="1y" selected>1 Year</option>
+              <option value="2y">2 Years</option>
+              <option value="5y">5 Years</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase font-semibold mb-1.5">Capital</label>
+            <input id="bt-capital" type="number" value="100000" min="1000" step="1000" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+
+          <!-- EMA Params -->
+          <div id="bt-ema-params" class="col-span-2 grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase font-semibold mb-1.5">Fast EMA</label>
+              <input id="bt-fast-ema" type="number" value="9" min="2" max="100" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase font-semibold mb-1.5">Slow EMA</label>
+              <input id="bt-slow-ema" type="number" value="21" min="5" max="200" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+          </div>
+
+          <!-- RSI Params -->
+          <div id="bt-rsi-params" class="hidden col-span-2 grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase font-semibold mb-1.5">Period</label>
+              <input id="bt-rsi-period" type="number" value="14" min="2" max="50" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase font-semibold mb-1.5">Buy &lt;</label>
+              <input id="bt-rsi-buy" type="number" value="30" min="5" max="60" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase font-semibold mb-1.5">Sell &gt;</label>
+              <input id="bt-rsi-sell" type="number" value="70" min="40" max="95" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+          </div>
+
+          <div class="col-span-2 md:col-span-4 lg:col-span-6 flex items-center justify-between pt-2 border-t border-slate-800/80">
+            <span id="bt-status" class="text-xs font-mono text-slate-400">Ready ? click Run Backtest</span>
+            <div class="grid grid-cols-3 gap-2 mb-3">
+          <div>
+            <label class="block text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-1">Stop-Loss %</label>
+            <input id="bt-sl" type="number" step="0.5" min="0" value="0" placeholder="0 = Off"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700/70 text-[11px] font-mono text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-1">Target %</label>
+            <input id="bt-tp" type="number" step="0.5" min="0" value="0" placeholder="0 = Off"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700/70 text-[11px] font-mono text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-[9px] font-mono uppercase tracking-wider text-slate-400 mb-1">Slippage / Fee %</label>
+            <input id="bt-slip" type="number" step="0.05" min="0" value="0.1"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700/70 text-[11px] font-mono text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+        <button onclick="exportBacktestCSV()" id="btn-bt-csv"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono text-slate-200 transition-colors">
+            Export CSV
+          </button>
+          <button onclick="runBacktest()" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 hover:opacity-90 transition shadow-lg shadow-emerald-500/20">Run Backtest</button>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="bt-results" class="hidden space-y-5">
+          <!-- Metrics Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
+            <div class="card rounded-2xl p-4">
+              <div class="text-[10px] text-slate-400 uppercase">Final Portfolio</div>
+              <div id="bt-final" class="text-xl font-bold text-white mt-1">--</div>
+              <div id="bt-initial" class="text-[11px] text-slate-500 mt-0.5">Start: --</div>
+            </div>
+            <div class="card rounded-2xl p-4">
+              <div class="text-[10px] text-slate-400 uppercase">Strategy Return</div>
+              <div id="bt-return" class="text-xl font-bold text-emerald-400 mt-1">--</div>
+              <div id="bt-bh" class="text-[11px] text-slate-400 mt-0.5">Buy & Hold: --</div>
+            </div>
+            <div class="card rounded-2xl p-4">
+              <div class="text-[10px] text-slate-400 uppercase">Win Rate</div>
+              <div id="bt-winrate" class="text-xl font-bold text-sky-400 mt-1">--</div>
+              <div id="bt-trades-count" class="text-[11px] text-slate-400 mt-0.5">Trades: --</div>
+            </div>
+            <div class="card rounded-2xl p-4">
+              <div class="text-[10px] text-slate-400 uppercase">Max Drawdown</div>
+              <div id="bt-drawdown" class="text-xl font-bold text-rose-400 mt-1">--</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Peak-to-trough</div>
+            </div>
+          </div>
+
+          <!-- Equity Curve Chart -->
+          <div class="card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="text-xs font-semibold text-white">Equity Curve ? Strategy vs Buy & Hold</div>
+              <div class="flex items-center gap-4 text-[11px] font-mono">
+                <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2.5 h-0.5 bg-emerald-400"></span>Strategy</span>
+                <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2.5 h-0.5 bg-slate-500"></span>Buy & Hold</span>
+              </div>
+            </div>
+            <div class="h-72"><canvas id="equityChart"></canvas></div>
+          </div>
+
+          <!-- Trade Log Table -->
+          <div class="card rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-800/80 text-xs font-bold text-white">Trade Log (Latest 25 Trades)</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs font-mono">
+                <thead>
+                  <tr class="bg-slate-950/50 text-slate-400 text-[10px] uppercase border-b border-slate-800">
+                    <th class="px-5 py-2.5">Entry Date</th>
+                    <th class="px-5 py-2.5">Exit Date</th>
+                    <th class="px-5 py-2.5 text-right">Entry Price</th>
+                    <th class="px-5 py-2.5 text-right">Exit Price</th>
+                    <th class="px-5 py-2.5 text-right">P&amp;L</th>
+                    <th class="px-5 py-2.5 text-right">Return (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="bt-trades-tbody" class="divide-y divide-slate-800/60"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: AI NEWS RADAR -->
+      <div id="view-news" class="tab-view hidden space-y-5 max-w-7xl mx-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl font-bold text-white">AI News Sentiment Radar</h1>
+            <p class="text-xs text-slate-400">Live headlines scored 1–10 with sector impact</p>
+          </div>
+          <button onclick="loadNews()" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition">Refresh</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="card rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase font-semibold">Overall Mood Score</div>
+              <div class="mt-3 flex items-baseline gap-2 font-mono">
+                <span id="overall-score" class="text-5xl font-extrabold text-emerald-400">--</span>
+                <span class="text-slate-500 text-sm">/ 10</span>
+              </div>
+              <p id="overall-label" class="mt-2 text-xs font-medium text-white">--</p>
+            </div>
+            <div id="news-mode" class="text-[11px] font-mono text-slate-500 mt-5 pt-3 border-t border-slate-800">--</div>
+          </div>
+          <div class="lg:col-span-2 card rounded-2xl p-5">
+            <div class="text-[11px] text-slate-400 uppercase font-semibold mb-3">Sector Impact (1–10)</div>
+            <div class="h-44"><canvas id="sectorChart"></canvas></div>
+          </div>
+        </div>
+        <div id="news-list" class="space-y-3"></div>
+      </div>
+    
+      
+
+    
+      <!-- WATCHLIST & PORTFOLIO TAB -->
+      <section id="view-watchlist" class="tab-view hidden space-y-6 p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-white tracking-tight">Watchlist &amp; Portfolio</h1>
+            <p class="text-xs text-slate-400 mt-1">Track your favorite NSE, BSE &amp; Global stocks ? saved locally in your browser</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="wl-symbol" type="text" placeholder="e.g. RELIANCE.NS, AAPL"
+              class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-44" />
+            <input id="wl-qty" type="number" min="0" step="1" placeholder="Qty (opt)"
+              class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-24" />
+            <input id="wl-avg" type="number" min="0" step="0.01" placeholder="Avg Price"
+              class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-24" />
+            <button onclick="addToWatchlist()"
+              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors">
+              + Add
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-950/60 text-slate-400 font-mono uppercase text-[10px] tracking-wider">
+                <tr>
+                  <th class="px-4 py-3">Symbol</th>
+                  <th class="px-4 py-3">Qty</th>
+                  <th class="px-4 py-3">Avg Price</th>
+                  <th class="px-4 py-3">Invested</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="wl-tbody" class="divide-y divide-slate-800/60 text-slate-200">
+                <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No stocks added yet. Add a symbol above!</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    let sectorChart = null, oiChart = null, stockChart = null;
+    let currentOptionSymbol = "NIFTY", currentStockSymbol = "", currentPeriod = "6mo", suggestTimer = null;
+
+    Chart.defaults.font.family = "'JetBrains Mono', monospace";
+    Chart.defaults.font.size = 10;
+    Chart.defaults.color = "#94a3b8";
+
+    function getCurrSym(code, exchange, symbol) {
+      const sym = (symbol || "").toUpperCase();
+      const ex = (exchange || "").toUpperCase();
+      if (code) {
+        const map = { "INR": "₹", "USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥", "HKD": "HK$", "KRW": "₩", "CHF": "CHF ", "CAD": "C$", "AUD": "A$", "TWD": "NT$", "SGD": "S$" };
+        if (map[code.toUpperCase()]) return map[code.toUpperCase()];
+      }
+      if (sym.endsWith(".NS") || sym.endsWith(".BO") || ex === "NSE" || ex === "BSE") return "₹";
+      if (ex.includes("NASDAQ") || ex.includes("NYSE") || ex.includes("GLOBAL")) return "$";
+      if (sym.endsWith(".L") || ex.includes("LONDON")) return "£";
+      if (sym.endsWith(".T") || ex.includes("TOKYO")) return "¥";
+      if (sym.endsWith(".DE") || sym.endsWith(".PA") || sym.endsWith(".AS") || ex.includes("XETRA") || ex.includes("PARIS") || ex.includes("AMSTERDAM")) return "€";
+      if (sym.endsWith(".HK") || ex.includes("HONG KONG")) return "HK$";
+      if (sym.endsWith(".KS") || ex.includes("KOREA")) return "₩";
+      if (sym.endsWith(".SW") || ex.includes("SWISS")) return "CHF ";
+      if (sym.endsWith(".TO") || ex.includes("TORONTO")) return "C$";
+      if (sym.endsWith(".AX") || ex.includes("AUSTRALIAN")) return "A$";
+      if (sym.endsWith(".TW") || ex.includes("TAIWAN")) return "NT$";
+      if (sym.endsWith(".SI") || ex.includes("SINGAPORE")) return "S$";
+      return "$";
+    }
+
+    function avatarColor(sym) {
+      const colors = [
+        "from-emerald-500 to-teal-600",
+        "from-blue-500 to-indigo-600",
+        "from-violet-500 to-purple-600",
+        "from-amber-500 to-orange-600",
+        "from-cyan-500 to-sky-600",
+        "from-rose-500 to-pink-600"
+      ];
+      let sum = 0;
+      for (let i = 0; i < sym.length; i++) sum += sym.charCodeAt(i);
+      return colors[sum % colors.length];
+    }
+
+    function miniSpark(isUp) {
+      const c = isUp ? "#34d399" : "#fb7185";
+      const d = isUp
+        ? "M0 18 L12 15 L24 16 L36 10 L48 12 L60 6 L72 8 L84 2"
+        : "M0 4 L12 7 L24 5 L36 11 L48 9 L60 15 L72 13 L84 18";
+      return '<svg width="84" height="22" viewBox="0 0 84 22" fill="none"><path d="' + d + '" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+      document.getElementById("view-" + tab).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.className = b.dataset.tab === tab
+          ? "tab-btn nav-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition"
+          : "tab-btn nav-idle w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition";
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const box = document.getElementById("suggest-box");
+      if (!box.contains(e.target) && e.target !== document.getElementById("global-search")) box.classList.add("hidden");
+    });
+
+    fetch(API_BASE + "/api/health")
+      .then(r => r.json())
+      .then(() => {
+        const el = document.getElementById("api-status");
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> LIVE';
+        el.className = "flex items-center gap-1.5 text-emerald-400 font-mono text-[11px] font-semibold";
+      })
+      .catch(() => {
+        const el = document.getElementById("api-status");
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span> DOWN';
+        el.className = "flex items-center gap-1.5 text-rose-400 font-mono text-[11px] font-semibold";
+      });
+
+    const ws = new WebSocket("ws://127.0.0.1:8000/ws/market");
+    ws.onmessage = (e) => {
+      const t = JSON.parse(e.data);
+      document.getElementById("nifty").textContent = t.NIFTY50.toLocaleString("en-IN");
+      document.getElementById("banknifty").textContent = t.BANKNIFTY.toLocaleString("en-IN");
+    };
+
+    function handleSuggest(val) {
+      clearTimeout(suggestTimer);
+      const box = document.getElementById("suggest-box");
+      const q = val.trim();
+      if (q.length < 2) { box.classList.add("hidden"); return; }
+      suggestTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(API_BASE + "/api/stocks/suggest?q=" + encodeURIComponent(q));
+          const data = await res.json();
+          if (!data.results || !data.results.length) { box.classList.add("hidden"); return; }
+          box.innerHTML = "";
+          data.results.forEach(item => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "w-full text-left px-4 py-2.5 hover:bg-slate-800/80 border-b border-slate-800 last:border-b-0 flex items-center justify-between gap-2 transition";
+            btn.innerHTML = '<div><div class="text-xs text-white font-semibold">' + item.name + '</div><div class="text-[11px] font-mono text-emerald-400">' + item.symbol + '</div></div><span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">' + item.exchange + '</span>';
+            btn.onclick = () => {
+              document.getElementById("global-search").value = item.symbol;
+              box.classList.add("hidden");
+              switchTab("search");
+              searchStock(item.symbol, currentPeriod);
+            };
+            box.appendChild(btn);
+          });
+          box.classList.remove("hidden");
+        } catch { box.classList.add("hidden"); }
+      }, 220);
+    }
+
+    function quickSearch(sym) {
+      if (!sym || !sym.trim()) return;
+      document.getElementById("global-search").value = sym.trim();
+      document.getElementById("suggest-box").classList.add("hidden");
+      switchTab("search");
+      searchStock(sym.trim(), currentPeriod);
+    }
+
+
+    let chartType = "line", tvChart = null, lastStockData = null;
+
+    function setChartType(type) {
+      chartType = type;
+      document.getElementById("btn-chart-line").className = type === "line" ? "px-2 py-0.5 rounded bg-slate-800 text-white font-semibold" : "px-2 py-0.5 rounded text-slate-400 hover:text-white";
+      document.getElementById("btn-chart-candle").className = type === "candle" ? "px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold" : "px-2 py-0.5 rounded text-slate-400 hover:text-white";
+      document.getElementById("stockChart").style.display = type === "line" ? "block" : "none";
+      document.getElementById("candleChart").style.display = type === "candle" ? "block" : "none";
+      if (type === "candle" && lastStockData) renderCandleChart(lastStockData);
+    }
+
+    function renderCandleChart(data) {
+      const container = document.getElementById("candleChart");
+      container.innerHTML = "";
+      if (!data.chart || !data.chart.ohlc || !data.chart.ohlc.length) {
+        container.innerHTML = '<div class="flex items-center justify-center h-full text-xs font-mono text-slate-400">OHLC data not available ? switch to Line view.</div>';
+        return;
+      }
+      tvChart = LightweightCharts.createChart(container, {
+        layout: { background: { color: "transparent" }, textColor: "#94a3b8", fontFamily: "JetBrains Mono, monospace" },
+        grid: { vertLines: { color: "rgba(148,163,184,0.08)" }, horzLines: { color: "rgba(148,163,184,0.12)" } },
+        rightPriceScale: { borderColor: "rgba(148,163,184,0.18)" },
+        timeScale: { borderColor: "rgba(148,163,184,0.18)", timeVisible: currentPeriod === "1d" || currentPeriod === "1wk" },
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal }
+      });
+      const candleSeries = tvChart.addCandlestickSeries({
+        upColor: "#10b981", downColor: "#f43f5e",
+        borderVisible: false, wickUpColor: "#10b981", wickDownColor: "#f43f5e"
+      });
+      candleSeries.setData(data.chart.ohlc.map(d => ({ time: d.time, open: d.open, high: d.high, low: d.low, close: d.close })));
+
+      const volSeries = tvChart.addHistogramSeries({
+        priceFormat: { type: "volume" },
+        priceScaleId: "",
+        scaleMargins: { top: 0.8, bottom: 0 }
+      });
+      volSeries.setData(data.chart.ohlc.map(d => ({
+        time: d.time,
+        value: d.volume,
+        color: d.close >= d.open ? "rgba(16,185,129,0.28)" : "rgba(244,63,94,0.28)"
+      })));
+      tvChart.timeScale().fitContent();
+    }
+
+    function changePeriod(period) {
+      currentPeriod = period;
+      document.querySelectorAll(".tf-btn").forEach(btn => {
+        btn.className = btn.dataset.period === period
+          ? "tf-btn px-3 py-1 rounded-lg text-[11px] font-mono bg-emerald-500 text-slate-950 font-bold transition"
+          : "tf-btn px-3 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white transition";
+      });
+      if (currentStockSymbol) searchStock(currentStockSymbol, period);
+    }
+
+    async function searchStock(sym, period) {
+      const statusEl = document.getElementById("search-status");
+      const resultEl = document.getElementById("stock-result");
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = "Loading " + sym.toUpperCase() + " [" + period.toUpperCase() + "]...";
+      try {
+        const res = await fetch(API_BASE + "/api/stocks/search?symbol=" + encodeURIComponent(sym) + "&period=" + period);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Not found");
+
+        currentStockSymbol = data.symbol;
+        lastStockData = data;
+        const curr = getCurrSym(data.currency, data.exchange, data.symbol);
+        statusEl.classList.add("hidden");
+        resultEl.classList.remove("hidden");
+
+        document.getElementById("st-name").textContent = data.name + " (" + data.symbol + ")";
+        document.getElementById("st-exchange").textContent = data.exchange;
+        document.getElementById("st-meta").textContent = data.sector + " • " + data.industry;
+        document.getElementById("st-price").textContent = data.price != null ? curr + data.price.toLocaleString("en-US") : "--";
+
+        const isUp = (data.change || 0) >= 0;
+        const chgEl = document.getElementById("st-change");
+        chgEl.textContent = (isUp ? "▲ +" : "▼ ") + (data.change ?? 0) + " (" + (isUp ? "+" : "") + (data.change_pct ?? 0) + "%)";
+        chgEl.className = "text-sm font-mono font-semibold mt-0.5 " + (isUp ? "text-emerald-400" : "text-rose-400");
+
+        const pUp = (data.period_change || 0) >= 0;
+        const lineColor = pUp ? "#10b981" : "#f43f5e";
+        const pEl = document.getElementById("st-period-return");
+        pEl.textContent = data.period_change_pct != null ? period.toUpperCase() + "  " + (pUp ? "+" : "") + curr + data.period_change + " (" + (pUp ? "+" : "") + data.period_change_pct + "%)" : period.toUpperCase();
+        pEl.className = "text-xs font-mono font-semibold " + (pUp ? "text-emerald-400" : "text-rose-400");
+
+        document.getElementById("st-mcap").textContent = data.market_cap_cr != null ? curr + data.market_cap_cr.toLocaleString("en-US") + " Cr" : "N/A";
+        document.getElementById("st-pe").textContent = data.pe_ratio != null ? data.pe_ratio + "x" : "N/A";
+        document.getElementById("st-pb").textContent = data.pb_ratio != null ? data.pb_ratio + "x" : "N/A";
+        document.getElementById("st-roe").textContent = data.roe_pct != null ? data.roe_pct + "%" : "N/A";
+        document.getElementById("st-52w").textContent = (data.week_52_high ?? "--") + " / " + (data.week_52_low ?? "--");
+        document.getElementById("st-div-eps").textContent = (data.dividend_yield_pct != null ? data.dividend_yield_pct + "%" : "N/A") + " / " + curr + (data.eps ?? "--");
+        document.getElementById("st-summary").textContent = data.summary;
+
+        const webEl = document.getElementById("st-website");
+        if (data.website) { webEl.href = data.website; webEl.classList.remove("hidden"); } else { webEl.classList.add("hidden"); }
+
+        const canvas = document.getElementById("stockChart");
+        const ctx = canvas.getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, 0, 300);
+        grad.addColorStop(0, pUp ? "rgba(16, 185, 129, 0.25)" : "rgba(244, 63, 94, 0.25)");
+        grad.addColorStop(1, "rgba(15, 20, 32, 0.0)");
+
+        if (stockChart) stockChart.destroy();
+        if (chartType === "candle") {
+          document.getElementById("stockChart").style.display = "none";
+          document.getElementById("candleChart").style.display = "block";
+          renderCandleChart(data);
+          return;
+        } else {
+          document.getElementById("stockChart").style.display = "block";
+          document.getElementById("candleChart").style.display = "none";
+        }
+        stockChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: data.chart.labels,
+            datasets: [{
+              data: data.chart.prices,
+              borderColor: lineColor,
+              backgroundColor: grad,
+              borderWidth: 1.75,
+              fill: true,
+              tension: 0,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              pointHoverBackgroundColor: lineColor
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            scales: {
+              y: {
+                position: "right",
+                grid: { color: "rgba(148, 163, 184, 0.12)", borderDash: [3, 3] },
+                border: { display: false },
+                ticks: { color: "#94a3b8", callback: v => curr + v }
+              },
+              x: {
+                grid: { display: false },
+                border: { color: "rgba(148, 163, 184, 0.18)" },
+                ticks: { color: "#64748b", maxTicksLimit: 7 }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: "#0f172a",
+                borderColor: "#334155",
+                borderWidth: 1,
+                titleColor: "#94a3b8",
+                bodyColor: "#ffffff",
+                padding: 10,
+                cornerRadius: 6,
+                displayColors: false,
+                callbacks: { label: c => curr + Number(c.raw).toLocaleString("en-US") }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        resultEl.classList.add("hidden");
+        statusEl.textContent = err.message;
+      }
+    }
+
+    async function loadOverview() {
+      const res = await fetch(API_BASE + "/api/screener/overview");
+      const data = await res.json();
+      document.getElementById("overview-asof").textContent = data.as_of;
+      document.getElementById("macro-crude").textContent = "$" + data.macro.brent_crude_usd;
+      document.getElementById("macro-usdinr").textContent = "₹" + data.macro.usd_inr;
+      document.getElementById("macro-repo").textContent = data.macro.rbi_repo_rate;
+
+      const grid = document.getElementById("indices-grid");
+      grid.innerHTML = "";
+      data.indices.forEach(idx => {
+        const up = idx.change_pct >= 0;
+        const badgeCls = up
+          ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/25"
+          : "bg-rose-500/15 text-rose-400 border-rose-500/25";
+        const c = document.createElement("div");
+        c.className = "card card-hover rounded-2xl p-5 flex flex-col justify-between gap-3";
+        c.innerHTML =
+          '<div class="flex items-center justify-between">' +
+            '<span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">' + idx.name + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ' + badgeCls + '">' + (up ? "▲ +" : "▼ ") + idx.change_pct + '%</span>' +
+          '</div>' +
+          '<div class="flex items-end justify-between gap-2">' +
+            '<span class="text-2xl font-mono font-bold text-white">' + idx.value.toLocaleString("en-IN") + '</span>' +
+            miniSpark(up) +
+          '</div>';
+        grid.appendChild(c);
+      });
+
+      const tbody = document.getElementById("stocks-tbody");
+      tbody.innerHTML = "";
+      data.top_picks.forEach(st => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-800/45 cursor-pointer transition";
+        tr.onclick = () => quickSearch(st.symbol + ".NS");
+        tr.innerHTML =
+          '<td class="px-6 py-3.5">' +
+            '<div class="flex items-center gap-3">' +
+              '<div class="w-8 h-8 rounded-lg bg-gradient-to-br ' + avatarColor(st.symbol) + ' flex items-center justify-center text-[11px] font-bold text-white shadow">' + st.symbol.slice(0, 2) + '</div>' +
+              '<span class="font-mono font-bold text-white">' + st.symbol + '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td class="px-6 py-3.5 text-slate-300">' + st.sector + '</td>' +
+          '<td class="px-6 py-3.5 text-right font-mono text-white">' + st.pe.toFixed(1) + 'x</td>' +
+          '<td class="px-6 py-3.5 text-right font-mono font-semibold text-emerald-400">' + st.roe.toFixed(1) + '%</td>' +
+          '<td class="px-6 py-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-200 border border-slate-700">' + st.tag + '</span></td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadOptions(symbol) {
+      currentOptionSymbol = symbol;
+      document.getElementById("btn-nifty").className = symbol === "NIFTY" ? "px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition" : "px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 transition";
+      document.getElementById("btn-banknifty").className = symbol === "BANKNIFTY" ? "px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition" : "px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 transition";
+      const res = await fetch(API_BASE + "/api/options/chain?symbol=" + symbol);
+      const data = await res.json();
+      document.getElementById("opt-spot").textContent = data.spot.toLocaleString("en-IN");
+      document.getElementById("opt-atm").textContent = "ATM: " + data.atm.toLocaleString("en-IN");
+      document.getElementById("opt-pcr").textContent = data.pcr.toFixed(2);
+      const sigEl = document.getElementById("opt-signal");
+      sigEl.textContent = data.signal;
+      sigEl.className = "text-[11px] font-mono " + (data.signal === "Bullish" ? "text-emerald-400" : data.signal === "Bearish" ? "text-rose-400" : "text-amber-300");
+      document.getElementById("opt-maxpain").textContent = data.max_pain.toLocaleString("en-IN");
+      document.getElementById("opt-total-oi").textContent = (data.total_call_oi / 100000).toFixed(2) + "L / " + (data.total_put_oi / 100000).toFixed(2) + "L";
+      document.getElementById("opt-source").textContent = data.source;
+
+      if (oiChart) oiChart.destroy();
+      oiChart = new Chart(document.getElementById("oiChart"), {
+        type: "bar",
+        data: {
+          labels: data.chain.map(r => r.strike),
+          datasets: [
+            { label: "Call OI", data: data.chain.map(r => r.call_oi), backgroundColor: "rgba(244, 63, 94, 0.8)", borderRadius: 2, barPercentage: 0.55, categoryPercentage: 0.65 },
+            { label: "Put OI", data: data.chain.map(r => r.put_oi), backgroundColor: "rgba(16, 185, 129, 0.8)", borderRadius: 2, barPercentage: 0.55, categoryPercentage: 0.65 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            y: { position: "right", grid: { color: "rgba(148,163,184,0.12)", borderDash: [3, 3] }, border: { display: false } },
+            x: { grid: { display: false }, border: { color: "rgba(148,163,184,0.18)" } }
+          },
+          plugins: { legend: { labels: { boxWidth: 10, boxHeight: 10, color: "#94a3b8" } }, tooltip: { backgroundColor: "#0f172a", borderColor: "#334155", borderWidth: 1, cornerRadius: 6 } }
+        }
+      });
+
+      const tbody = document.getElementById("options-tbody");
+      tbody.innerHTML = "";
+      data.chain.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.className = r.is_atm ? "bg-emerald-500/10" : "hover:bg-slate-800/40";
+        tr.innerHTML = '<td class="px-4 py-2.5 text-white">' + r.call_oi.toLocaleString("en-IN") + '</td><td class="px-4 py-2.5 ' + (r.call_chg_oi >= 0 ? "text-emerald-400" : "text-rose-400") + '">' + (r.call_chg_oi >= 0 ? "+" : "") + r.call_chg_oi.toLocaleString("en-IN") + '</td><td class="px-4 py-2.5 text-slate-300">₹' + r.call_ltp.toFixed(2) + '</td><td class="px-4 py-2.5 text-center font-bold ' + (r.is_atm ? "text-emerald-400" : "text-white") + '">' + r.strike + '</td><td class="px-4 py-2.5 text-left text-slate-300">₹' + r.put_ltp.toFixed(2) + '</td><td class="px-4 py-2.5 text-left ' + (r.put_chg_oi >= 0 ? "text-emerald-400" : "text-rose-400") + '">' + (r.put_chg_oi >= 0 ? "+" : "") + r.put_chg_oi.toLocaleString("en-IN") + '</td><td class="px-4 py-2.5 text-left text-white">' + r.put_oi.toLocaleString("en-IN") + '</td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadNews() {
+      const res = await fetch(API_BASE + "/api/news");
+      const data = await res.json();
+      document.getElementById("overall-score").textContent = data.overall_score;
+      document.getElementById("overall-label").textContent = data.overall_score >= 6.5 ? "Bullish Momentum" : data.overall_score <= 4.5 ? "Bearish Pressure" : "Neutral / Sideways";
+      document.getElementById("news-mode").textContent = data.mode + " • " + data.scorer;
+
+      if (sectorChart) sectorChart.destroy();
+      sectorChart = new Chart(document.getElementById("sectorChart"), {
+        type: "bar",
+        data: {
+          labels: data.sector_impact.map(s => s.sector),
+          datasets: [{
+            data: data.sector_impact.map(s => s.avg_score),
+            backgroundColor: data.sector_impact.map(s => s.avg_score >= 6.5 ? "rgba(16,185,129,0.85)" : s.avg_score <= 4.5 ? "rgba(244,63,94,0.85)" : "rgba(251,191,36,0.8)"),
+            borderRadius: 3,
+            barPercentage: 0.55
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            x: { min: 0, max: 10, grid: { color: "rgba(148,163,184,0.12)", borderDash: [3, 3] }, border: { display: false } },
+            y: { grid: { display: false }, border: { color: "rgba(148,163,184,0.18)" } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const list = document.getElementById("news-list");
+      list.innerHTML = "";
+      data.articles.forEach((a, i) => {
+        const badge = a.sentiment === "Bullish"
+          ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/25"
+          : a.sentiment === "Bearish"
+            ? "bg-rose-500/15 text-rose-400 border-rose-500/25"
+            : "bg-amber-500/15 text-amber-300 border-amber-500/25";
+        const card = document.createElement("div");
+        card.className = "card card-hover rounded-2xl p-4 cursor-pointer";
+        card.innerHTML = '<div class="flex items-start justify-between gap-3"><div><div class="text-[10px] font-mono text-slate-400 mb-1">' + a.sector + ' • ' + a.published + '</div><div class="text-xs font-semibold text-white">' + a.title + '</div></div><div class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border ' + badge + '">' + a.sentiment + ' ' + a.score + '/10</div></div><div id="sum-' + i + '" class="hidden mt-3 pt-3 border-t border-slate-800 text-[11px] text-slate-300">' + a.summary + '</div>';
+        card.onclick = () => document.getElementById("sum-" + i).classList.toggle("hidden");
+        list.appendChild(card);
+      });
+    }
+
+
+    let equityChart = null;
+
+    function toggleBtParams() {
+      const strat = document.getElementById("bt-strategy").value;
+      document.getElementById("bt-ema-params").classList.toggle("hidden", strat !== "ema_cross");
+      document.getElementById("bt-rsi-params").classList.toggle("hidden", strat !== "rsi");
+    }
+
+
+    let lastBacktestTrades = [];
+    let lastBacktestSymbol = "backtest";
+
+    function exportBacktestCSV() {
+      if (!lastBacktestTrades || !lastBacktestTrades.length) {
+        alert("Pehle Run Backtest dabayein taaki trades load hon!");
+        return;
+      }
+      const headers = ["Entry Date", "Exit Date", "Entry Price", "Exit Price", "PnL", "PnL %", "Exit Reason"];
+      const rows = lastBacktestTrades.map(t => [
+        t.entry_date, t.exit_date, t.entry_price, t.exit_price, t.pnl, t.pnl_pct, t.reason || "Signal"
+      ].join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${lastBacktestSymbol}_trades.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function runBacktest() {
+      const statusEl = document.getElementById("bt-status");
+      const resultsEl = document.getElementById("bt-results");
+      statusEl.textContent = "Running backtest...";
+      statusEl.className = "text-xs font-mono text-amber-300";
+
+      const payload = {
+        symbol: document.getElementById("bt-symbol").value.trim(),
+        strategy: document.getElementById("bt-strategy").value,
+        period: document.getElementById("bt-period").value,
+        capital: parseFloat(document.getElementById("bt-capital").value) || 100000,
+            stop_loss_pct: parseFloat(document.getElementById("bt-sl")?.value) || 0,
+            target_pct: parseFloat(document.getElementById("bt-tp")?.value) || 0,
+            slippage_pct: parseFloat(document.getElementById("bt-slip")?.value) || 0,
+        fast_ema: parseInt(document.getElementById("bt-fast-ema").value) || 9,
+        slow_ema: parseInt(document.getElementById("bt-slow-ema").value) || 21,
+        rsi_period: parseInt(document.getElementById("bt-rsi-period").value) || 14,
+        rsi_buy: parseFloat(document.getElementById("bt-rsi-buy").value) || 30,
+        rsi_sell: parseFloat(document.getElementById("bt-rsi-sell").value) || 70
+      };
+
+      try {
+        const res = await fetch(API_BASE + "/api/backtest/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.trades) { lastBacktestTrades = data.trades; lastBacktestSymbol = (data.symbol || "backtest").replace(/[^a-zA-Z0-9._-]/g, "_"); }
+        if (!res.ok) throw new Error(data.detail || "Backtest failed");
+
+        const curr = getCurrSym(data.currency, "", data.symbol);
+        statusEl.textContent = "Done ? " + data.symbol + " (" + data.total_trades + " trades)";
+        statusEl.className = "text-xs font-mono text-emerald-400";
+        resultsEl.classList.remove("hidden");
+
+        document.getElementById("bt-final").textContent = curr + data.final_capital.toLocaleString("en-US");
+        document.getElementById("bt-initial").textContent = "Start: " + curr + data.initial_capital.toLocaleString("en-US");
+
+        const retEl = document.getElementById("bt-return");
+        const up = data.total_return_pct >= 0;
+        retEl.textContent = (up ? "+" : "") + data.total_return_pct + "%";
+        retEl.className = "text-xl font-bold mt-1 " + (up ? "text-emerald-400" : "text-rose-400");
+        document.getElementById("bt-bh").textContent = "Buy & Hold: " + (data.buy_hold_return_pct >= 0 ? "+" : "") + data.buy_hold_return_pct + "%";
+
+        document.getElementById("bt-winrate").textContent = data.win_rate_pct + "%";
+        document.getElementById("bt-trades-count").textContent = "Trades: " + data.total_trades;
+        document.getElementById("bt-drawdown").textContent = data.max_drawdown_pct + "%";
+
+        if (equityChart) equityChart.destroy();
+        const ctx = document.getElementById("equityChart").getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, 0, 260);
+        grad.addColorStop(0, "rgba(16, 185, 129, 0.22)");
+        grad.addColorStop(1, "rgba(15, 20, 32, 0.0)");
+
+        equityChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: data.equity_curve.labels,
+            datasets: [
+              {
+                label: "Strategy",
+                data: data.equity_curve.strategy,
+                borderColor: "#10b981",
+                backgroundColor: grad,
+                borderWidth: 1.75,
+                fill: true,
+                tension: 0,
+                pointRadius: 0
+              },
+              {
+                label: "Buy & Hold",
+                data: data.equity_curve.buy_hold,
+                borderColor: "#64748b",
+                borderDash: [4, 4],
+                borderWidth: 1.25,
+                fill: false,
+                tension: 0,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            scales: {
+              y: { position: "right", grid: { color: "rgba(148,163,184,0.12)", borderDash: [3, 3] }, border: { display: false }, ticks: { callback: v => curr + v } },
+              x: { grid: { display: false }, border: { color: "rgba(148,163,184,0.18)" }, ticks: { maxTicksLimit: 8 } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: { backgroundColor: "#0f172a", borderColor: "#334155", borderWidth: 1, cornerRadius: 6 }
+            }
+          }
+        });
+
+        const tbody = document.getElementById("bt-trades-tbody");
+        tbody.innerHTML = "";
+        if (!data.trades.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="px-5 py-4 text-center text-slate-500">No trades triggered in this period.</td></tr>';
+        } else {
+          data.trades.forEach(t => {
+            const pUp = t.pnl >= 0;
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-800/40";
+            tr.innerHTML =
+              '<td class="px-5 py-2.5 text-slate-300">' + t.entry_date + '</td>' +
+              '<td class="px-5 py-2.5 text-slate-300">' + t.exit_date + '</td>' +
+              '<td class="px-5 py-2.5 text-right text-white">' + curr + t.entry_price + '</td>' +
+              '<td class="px-5 py-2.5 text-right text-white">' + curr + t.exit_price + '</td>' +
+              '<td class="px-5 py-2.5 text-right font-semibold ' + (pUp ? "text-emerald-400" : "text-rose-400") + '">' + (pUp ? "+" : "") + curr + t.pnl + '</td>' +
+              '<td class="px-5 py-2.5 text-right font-semibold ' + (pUp ? "text-emerald-400" : "text-rose-400") + '">' + (pUp ? "+" : "") + t.pnl_pct + '%</td>';
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+        statusEl.className = "text-xs font-mono text-rose-400";
+      }
+    }
+
+    loadOverview();
+    loadOptions("NIFTY");
+    loadNews();
+  </script>
+
+  <script>
+    const WL_KEY = "niftylens_watchlist_v1";
+
+    function getWatchlist() {
+      try {
+        return JSON.parse(localStorage.getItem(WL_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveWatchlist(list) {
+      localStorage.setItem(WL_KEY, JSON.stringify(list));
+    }
+
+    function renderWatchlist() {
+      const tbody = document.getElementById("wl-tbody");
+      if (!tbody) return;
+      const list = getWatchlist();
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No stocks added yet. Add a symbol above!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((item, idx) => {
+        const invested = (item.qty && item.avg) ? (item.qty * item.avg).toFixed(2) : "-";
+        return `
+          <tr class="hover:bg-white/5 transition-colors">
+            <td class="px-4 py-3 font-mono font-semibold text-emerald-400 cursor-pointer" onclick="openFromWatchlist('${item.symbol}')">${item.symbol}</td>
+            <td class="px-4 py-3 font-mono">${item.qty || "-"}</td>
+            <td class="px-4 py-3 font-mono">${item.avg || "-"}</td>
+            <td class="px-4 py-3 font-mono">${invested}</td>
+            <td class="px-4 py-3 text-right space-x-2">
+              <button onclick="openFromWatchlist('${item.symbol}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-white">Chart</button>
+              <button onclick="removeFromWatchlist(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-[11px] font-mono text-rose-400">Remove</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function addToWatchlist() {
+      const symEl = document.getElementById("wl-symbol");
+      const qtyEl = document.getElementById("wl-qty");
+      const avgEl = document.getElementById("wl-avg");
+      const symbol = (symEl.value || "").trim().toUpperCase();
+      if (!symbol) return;
+
+      const list = getWatchlist();
+      list.push({
+        symbol,
+        qty: parseFloat(qtyEl.value) || 0,
+        avg: parseFloat(avgEl.value) || 0,
+      });
+      saveWatchlist(list);
+      symEl.value = "";
+      qtyEl.value = "";
+      avgEl.value = "";
+      renderWatchlist();
+    }
+
+    function removeFromWatchlist(idx) {
+      const list = getWatchlist();
+      list.splice(idx, 1);
+      saveWatchlist(list);
+      renderWatchlist();
+    }
+
+    function openFromWatchlist(symbol) {
+      if (typeof switchTab === "function") switchTab("explorer");
+      const searchInput = document.querySelector('input[type="search"], #stock-search, #searchInput');
+      if (searchInput) {
+        searchInput.value = symbol;
+        searchInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      }
+      if (typeof fetchStock === "function") fetchStock(symbol);
+    }
+
+    document.addEventListener("DOMContentLoaded", renderWatchlist);
+  </script>
+
+</body>
+</html>

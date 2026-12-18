@@ -1,0 +1,220 @@
+﻿company_name,ticker_symbol,country,exchange,sector
+Reliance Industries,RELIANCE,India,NSE,Energy / Conglomerate
+HDFC Bank,HDFCBANK,India,NSE,Banking
+ICICI Bank,ICICIBANK,India,NSE,Banking
+State Bank of India,SBIN,India,NSE,Banking
+Axis Bank,AXISBANK,India,NSE,Banking
+Kotak Mahindra Bank,KOTAKBANK,India,NSE,Banking
+IndusInd Bank,INDUSINDBK,India,NSE,Banking
+Bank of Baroda,BANKBARODA,India,NSE,Banking
+Punjab National Bank,PNB,India,NSE,Banking
+Canara Bank,CANBK,India,NSE,Banking
+Union Bank of India,UNIONBANK,India,NSE,Banking
+AU Small Finance Bank,AUBANK,India,NSE,Banking
+IDFC First Bank,IDFCFIRSTB,India,NSE,Banking
+Bajaj Finance,BAJFINANCE,India,NSE,Financial Services
+Bajaj Finserv,BAJAJFINSV,India,NSE,Financial Services
+Shriram Finance,SHRIRAMFIN,India,NSE,Financial Services
+Cholamandalam Investment,CHOLAFIN,India,NSE,Financial Services
+LIC,LICI,India,NSE,Insurance
+SBI Life Insurance,SBILIFE,India,NSE,Insurance
+HDFC Life Insurance,HDFCLIFE,India,NSE,Insurance
+ICICI Prudential Life Insurance,ICICIPRULI,India,NSE,Insurance
+Tata Consultancy Services,TCS,India,NSE,Information Technology
+Infosys,INFY,India,NSE,Information Technology
+Wipro,WIPRO,India,NSE,Information Technology
+HCL Technologies,HCLTECH,India,NSE,Information Technology
+Tech Mahindra,TECHM,India,NSE,Information Technology
+LTIMindtree,LTIM,India,NSE,Information Technology
+Persistent Systems,PERSISTENT,India,NSE,Information Technology
+Coforge,COFORGE,India,NSE,Information Technology
+Oracle Financial Services Software,OFSS,India,NSE,Information Technology
+Tata Motors,TATAMOTORS,India,NSE,Automobiles
+Maruti Suzuki India,MARUTI,India,NSE,Automobiles
+Mahindra & Mahindra,M&M,India,NSE,Automobiles
+Bajaj Auto,BAJAJ-AUTO,India,NSE,Automobiles
+Hero MotoCorp,HEROMOTOCO,India,NSE,Automobiles
+Eicher Motors,EICHERMOT,India,NSE,Automobiles
+TVS Motor Company,TVSMOTOR,India,NSE,Automobiles
+Hyundai Motor India,HYUNDAI,India,NSE,Automobiles
+Ashok Leyland,ASHOKLEY,India,NSE,Automobiles
+Tata Steel,TATASTEEL,India,NSE,Metals
+JSW Steel,JSWSTEEL,India,NSE,Metals
+Hindalco Industries,HINDALCO,India,NSE,Metals
+Vedanta,VEDL,India,NSE,Metals
+Coal India,COALINDIA,India,NSE,Mining
+ONGC,ONGC,India,NSE,Oil & Gas
+Indian Oil Corporation,IOC,India,NSE,Oil & Gas
+Bharat Petroleum,BPCL,India,NSE,Oil & Gas
+Hindustan Petroleum,HINDPETRO,India,NSE,Oil & Gas
+NTPC,NTPC,India,NSE,Utilities
+Power Grid Corporation of India,POWERGRID,India,NSE,Utilities
+Adani Green Energy,ADANIGREEN,India,NSE,Renewable Energy
+Adani Power,ADANIPOWER,India,NSE,Utilities
+Tata Power,TATAPOWER,India,NSE,Utilities
+Hindustan Unilever,HINDUNILVR,India,NSE,FMCG
+ITC,ITC,India,NSE,FMCG
+Nestle India,NESTLEIND,India,NSE,FMCG
+Britannia Industries,BRITANNIA,India,NSE,FMCG
+Tata Consumer Products,TATACONSUM,India,NSE,FMCG
+Varun Beverages,VBL,India,NSE,Beverages
+Dabur India,DABUR,India,NSE,FMCG
+Godrej Consumer Products,GODREJCP,India,NSE,FMCG
+Marico,MARICO,India,NSE,FMCG
+Sun Pharmaceutical Industries,SUNPHARMA,India,NSE,Pharmaceuticals
+Dr. Reddy's Laboratories,DRREDDY,India,NSE,Pharmaceuticals
+Cipla,CIPLA,India,NSE,Pharmaceuticals
+Divi's Laboratories,DIVISLAB,India,NSE,Pharmaceuticals
+Lupin,LUPIN,India,NSE,Pharmaceuticals
+Zydus Lifesciences,ZYDUSLIFE,India,NSE,Pharmaceuticals
+Torrent Pharmaceuticals,TORNTPHARM,India,NSE,Pharmaceuticals
+Apollo Hospitals Enterprise,APOLLOHOSP,India,NSE,Healthcare
+Max Healthcare Institute,MAXHEALTH,India,NSE,Healthcare
+Larsen & Toubro,LT,India,NSE,Engineering & Construction
+Adani Ports and SEZ,ADANIPORTS,India,NSE,Infrastructure
+UltraTech Cement,ULTRACEMCO,India,NSE,Cement
+Shree Cement,SHREECEM,India,NSE,Cement
+Ambuja Cements,AMBUJACEM,India,NSE,Cement
+Grasim Industries,GRASIM,India,NSE,Diversified
+DLF,DLF,India,NSE,Real Estate
+Godrej Properties,GODREJPROP,India,NSE,Real Estate
+Prestige Estates Projects,PRESTIGE,India,NSE,Real Estate
+Titan Company,TITAN,India,NSE,Consumer Discretionary
+Trent,TRENT,India,NSE,Retail
+Asian Paints,ASIANPAINT,India,NSE,Paints
+Berger Paints India,BERGEPAINT,India,NSE,Paints
+Bharat Electronics,BEL,India,NSE,Defence
+Hindustan Aeronautics,HAL,India,NSE,Defence
+Bharat Dynamics,BDL,India,NSE,Defence
+Mazagon Dock Shipbuilders,MAZDOCK,India,NSE,Defence
+Indian Railway Finance Corporation,IRFC,India,NSE,Financial Services
+Rail Vikas Nigam,RVNL,India,NSE,Infrastructure
+Zomato,ETERNAL,India,NSE,Internet / Consumer Services
+Info Edge India,NAUKRI,India,NSE,Internet / Software
+PB Fintech,POLICYBZR,India,NSE,Internet / Financial Services
+FSN E-Commerce Ventures (Nykaa),NYKAA,India,NSE,E-commerce
+IndiGo (InterGlobe Aviation),INDIGO,India,NSE,Airlines
+BSE,BSE,India,NSE,Financial Markets
+CDSL,CDSL,India,NSE,Financial Markets
+MCX,MCX,India,NSE,Financial Markets
+Apple,AAPL,United States,NASDAQ,Technology
+Microsoft,MSFT,United States,NASDAQ,Technology
+NVIDIA,NVDA,United States,NASDAQ,Semiconductors
+Alphabet Class A,GOOGL,United States,NASDAQ,Technology / Internet
+Alphabet Class C,GOOG,United States,NASDAQ,Technology / Internet
+Amazon,AMZN,United States,NASDAQ,E-commerce / Cloud
+Meta Platforms,META,United States,NASDAQ,Technology / Social Media
+Tesla,TSLA,United States,NASDAQ,Automobiles
+Broadcom,AVGO,United States,NASDAQ,Semiconductors
+Advanced Micro Devices,AMD,United States,NASDAQ,Semiconductors
+Intel,INTC,United States,NASDAQ,Semiconductors
+Qualcomm,QCOM,United States,NASDAQ,Semiconductors
+Micron Technology,MU,United States,NASDAQ,Semiconductors
+Palantir Technologies,PLTR,United States,NASDAQ,Software
+Adobe,ADBE,United States,NASDAQ,Software
+Netflix,NFLX,United States,NASDAQ,Entertainment
+Cisco Systems,CSCO,United States,NASDAQ,Networking
+Booking Holdings,BKNG,United States,NASDAQ,Travel
+Costco Wholesale,COST,United States,NASDAQ,Retail
+PepsiCo,PEP,United States,NASDAQ,Food & Beverages
+Comcast,CMCSA,United States,NASDAQ,Telecommunications / Media
+T-Mobile US,TMUS,United States,NASDAQ,Telecommunications
+Intuit,INTU,United States,NASDAQ,Software
+Applied Materials,AMAT,United States,NASDAQ,Semiconductor Equipment
+Lam Research,LRCX,United States,NASDAQ,Semiconductor Equipment
+JPMorgan Chase,JPM,United States,NYSE,Banking
+Bank of America,BAC,United States,NYSE,Banking
+Wells Fargo,WFC,United States,NYSE,Banking
+Citigroup,C,United States,NYSE,Banking
+Goldman Sachs,GS,United States,NYSE,Financial Services
+Morgan Stanley,MS,United States,NYSE,Financial Services
+Visa,V,United States,NYSE,Payments
+Mastercard,MA,United States,NYSE,Payments
+American Express,AXP,United States,NYSE,Payments
+PayPal,PYPL,United States,NASDAQ,Payments
+BlackRock,BLK,United States,NYSE,Asset Management
+Berkshire Hathaway Class B,BRK.B,United States,NYSE,Conglomerate
+Walmart,WMT,United States,NYSE,Retail
+Coca-Cola,KO,United States,NYSE,Beverages
+McDonald's,MCD,United States,NYSE,Restaurants
+Walt Disney,DIS,United States,NYSE,Entertainment
+Procter & Gamble,PG,United States,NYSE,Consumer Goods
+Johnson & Johnson,JNJ,United States,NYSE,Healthcare
+Eli Lilly,LLY,United States,NYSE,Pharmaceuticals
+Pfizer,PFE,United States,NYSE,Pharmaceuticals
+Merck & Co.,MRK,United States,NYSE,Pharmaceuticals
+Exxon Mobil,XOM,United States,NYSE,Oil & Gas
+Chevron,CVX,United States,NYSE,Oil & Gas
+Oracle,ORCL,United States,NYSE,Software / Cloud
+Salesforce,CRM,United States,NYSE,Software
+IBM,IBM,United States,NYSE,Technology
+Uber Technologies,UBER,United States,NYSE,Transportation
+Airbnb,ABNB,United States,NASDAQ,Travel
+Home Depot,HD,United States,NYSE,Retail
+Nike,NKE,United States,NYSE,Apparel
+Boeing,BA,United States,NYSE,Aerospace
+Lockheed Martin,LMT,United States,NYSE,Aerospace & Defence
+AT&T,T,United States,NYSE,Telecommunications
+Verizon Communications,VZ,United States,NYSE,Telecommunications
+Shell,SHEL,United Kingdom,London Stock Exchange,Energy
+AstraZeneca,AZN,United Kingdom,London Stock Exchange,Pharmaceuticals
+HSBC Holdings,HSBA,United Kingdom,London Stock Exchange,Banking
+Unilever,ULVR,United Kingdom,London Stock Exchange,Consumer Goods
+BP,BP.,United Kingdom,London Stock Exchange,Energy
+Barclays,BARC,United Kingdom,London Stock Exchange,Banking
+Rolls-Royce Holdings,RR.,United Kingdom,London Stock Exchange,Aerospace
+Vodafone Group,VOD,United Kingdom,London Stock Exchange,Telecommunications
+London Stock Exchange Group,LSEG,United Kingdom,London Stock Exchange,Financial Markets
+Toyota Motor,7203,Japan,Tokyo Stock Exchange,Automobiles
+Sony Group,6758,Japan,Tokyo Stock Exchange,Electronics / Entertainment
+Honda Motor,7267,Japan,Tokyo Stock Exchange,Automobiles
+Nintendo,7974,Japan,Tokyo Stock Exchange,Gaming
+Mitsubishi Corporation,8058,Japan,Tokyo Stock Exchange,Trading / Conglomerate
+SoftBank Group,9984,Japan,Tokyo Stock Exchange,Technology / Investment
+Keyence,6861,Japan,Tokyo Stock Exchange,Industrial Automation
+Tokyo Electron,8035,Japan,Tokyo Stock Exchange,Semiconductor Equipment
+Alibaba Group,9988,China,Hong Kong Stock Exchange,E-commerce / Cloud
+Tencent Holdings,0700,China,Hong Kong Stock Exchange,Technology / Gaming
+Baidu,9888,China,Hong Kong Stock Exchange,Internet / AI
+JD.com,9618,China,Hong Kong Stock Exchange,E-commerce
+BYD Company,1211,China,Hong Kong Stock Exchange,Automobiles / Batteries
+Xiaomi,1810,China,Hong Kong Stock Exchange,Consumer Electronics
+Meituan,3690,China,Hong Kong Stock Exchange,Internet / Delivery
+NIO,NIO,China,NYSE,Electric Vehicles
+PDD Holdings,PDD,China,NASDAQ,E-commerce
+Samsung Electronics,005930,South Korea,Korea Exchange,Electronics / Semiconductors
+SK Hynix,000660,South Korea,Korea Exchange,Semiconductors
+Hyundai Motor,005380,South Korea,Korea Exchange,Automobiles
+LG Electronics,066570,South Korea,Korea Exchange,Electronics
+Kia,000270,South Korea,Korea Exchange,Automobiles
+SAP,SAP,Germany,Xetra,Enterprise Software
+Siemens,SIE,Germany,Xetra,Industrial Technology
+Allianz,ALV,Germany,Xetra,Insurance
+BMW,BMW,Germany,Xetra,Automobiles
+Mercedes-Benz Group,MBG,Germany,Xetra,Automobiles
+Volkswagen,VOW3,Germany,Xetra,Automobiles
+Deutsche Telekom,DTE,Germany,Xetra,Telecommunications
+LVMH,MC,France,Euronext Paris,Luxury Goods
+L'Oreal,OR,France,Euronext Paris,Personal Care
+Airbus,AIR,France,Euronext Paris,Aerospace
+Sanofi,SAN,France,Euronext Paris,Pharmaceuticals
+TotalEnergies,TTE,France,Euronext Paris,Energy
+Nestle,NESN,Switzerland,SIX Swiss Exchange,Food & Beverages
+Roche,ROG,Switzerland,SIX Swiss Exchange,Pharmaceuticals
+Novartis,NOVN,Switzerland,SIX Swiss Exchange,Pharmaceuticals
+UBS Group,UBSG,Switzerland,SIX Swiss Exchange,Banking
+ASML,ASML,Netherlands,Euronext Amsterdam,Semiconductor Equipment
+ING Group,INGA,Netherlands,Euronext Amsterdam,Banking
+Shopify,SHOP,Canada,Toronto Stock Exchange,E-commerce Software
+Royal Bank of Canada,RY,Canada,Toronto Stock Exchange,Banking
+Toronto-Dominion Bank,TD,Canada,Toronto Stock Exchange,Banking
+Enbridge,ENB,Canada,Toronto Stock Exchange,Energy Infrastructure
+BHP Group,BHP,Australia,Australian Securities Exchange,Mining
+Commonwealth Bank of Australia,CBA,Australia,Australian Securities Exchange,Banking
+CSL,CSL,Australia,Australian Securities Exchange,Biotechnology
+Wesfarmers,WES,Australia,Australian Securities Exchange,Retail / Conglomerate
+Taiwan Semiconductor Manufacturing,2330,Taiwan,Taiwan Stock Exchange,Semiconductors
+MediaTek,2454,Taiwan,Taiwan Stock Exchange,Semiconductors
+Singapore Telecommunications,Z74,Singapore,Singapore Exchange,Telecommunications
+DBS Group,D05,Singapore,Singapore Exchange,Banking
+Sea Limited,SE,Singapore,NYSE,Technology / E-commerce

@@ -1,0 +1,8 @@
+﻿.env
+services/api/.env
+services/api/.venv/
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.DS_Store
