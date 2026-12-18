@@ -520,10 +520,30 @@
               class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-24" />
             <input id="wl-avg" type="number" min="0" step="0.01" placeholder="Avg Price"
               class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-24" />
+            <button onclick="refreshWatchlistPrices()"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition-colors">
+              &#8635; Live Prices
+            </button>
             <button onclick="addToWatchlist()"
               class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors">
               + Add
             </button>
+          </div>
+        </div>
+
+        
+        <div id="wl-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-4">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Total Invested</div>
+            <div id="wl-total-inv" class="text-xl font-bold font-mono text-white mt-1">--</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-4">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Current Value</div>
+            <div id="wl-total-cur" class="text-xl font-bold font-mono text-white mt-1">--</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-4">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Overall P&amp;L</div>
+            <div id="wl-total-pnl" class="text-xl font-bold font-mono text-slate-300 mt-1">--</div>
           </div>
         </div>
 
@@ -536,6 +556,8 @@
                   <th class="px-4 py-3">Qty</th>
                   <th class="px-4 py-3">Avg Price</th>
                   <th class="px-4 py-3">Invested</th>
+                  <th class="px-4 py-3">Live Price</th>
+                  <th class="px-4 py-3">P&amp;L</th>
                   <th class="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -1159,22 +1181,87 @@
       localStorage.setItem(WL_KEY, JSON.stringify(list));
     }
 
+    const wlLivePrices = {};
+
+    async function refreshWatchlistPrices() {
+      const list = getWatchlist();
+      const btn = document.querySelector('button[onclick="refreshWatchlistPrices()"]');
+      if (btn) btn.textContent = "Loading...";
+      let lastErr = "";
+      for (const item of list) {
+        const sym = item.symbol.trim().toUpperCase();
+        const url = `http://127.0.0.1:8000/api/stocks/search?symbol=${encodeURIComponent(sym)}&period=1d`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) {
+            lastErr = `HTTP ${res.status} at ${url}`;
+            continue;
+          }
+          const data = await res.json();
+          if (data && typeof data.price === "number") {
+            wlLivePrices[item.symbol] = data.price;
+          } else if (data && data.price) {
+            wlLivePrices[item.symbol] = parseFloat(data.price);
+          } else {
+            lastErr = "No price field in response for " + sym;
+          }
+        } catch (e) {
+          lastErr = "Backend unreachable (" + e.message + ")";
+        }
+      }
+      if (btn) btn.innerHTML = "&#8635; Live Prices";
+      renderWatchlist();
+      if (lastErr && Object.keys(wlLivePrices).length === 0) {
+        alert("Live Price Error: " + lastErr);
+      }
+    }
+
     function renderWatchlist() {
       const tbody = document.getElementById("wl-tbody");
       if (!tbody) return;
       const list = getWatchlist();
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No stocks added yet. Add a symbol above!</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No stocks added yet. Add a symbol above!</td></tr>';
+        document.getElementById("wl-total-inv") && (document.getElementById("wl-total-inv").textContent = "--");
+        document.getElementById("wl-total-cur") && (document.getElementById("wl-total-cur").textContent = "--");
+        document.getElementById("wl-total-pnl") && (document.getElementById("wl-total-pnl").textContent = "--");
         return;
       }
+
+      let totalInv = 0;
+      let totalCur = 0;
+      let hasLive = false;
+
       tbody.innerHTML = list.map((item, idx) => {
-        const invested = (item.qty && item.avg) ? (item.qty * item.avg).toFixed(2) : "-";
+        const hasPos = item.qty > 0 && item.avg > 0;
+        const invested = hasPos ? item.qty * item.avg : 0;
+        const live = wlLivePrices[item.symbol];
+        let liveText = "--";
+        let pnlText = "--";
+        let pnlClass = "text-slate-400";
+
+        if (hasPos) totalInv += invested;
+        if (typeof live === "number") {
+          liveText = live.toFixed(2);
+          if (hasPos) {
+            hasLive = true;
+            const cur = item.qty * live;
+            const pnl = cur - invested;
+            const pct = (pnl / invested) * 100;
+            totalCur += cur;
+            pnlText = `${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
+            pnlClass = pnl >= 0 ? "text-emerald-400" : "text-rose-400";
+          }
+        }
+
         return `
           <tr class="hover:bg-white/5 transition-colors">
             <td class="px-4 py-3 font-mono font-semibold text-emerald-400 cursor-pointer" onclick="openFromWatchlist('${item.symbol}')">${item.symbol}</td>
             <td class="px-4 py-3 font-mono">${item.qty || "-"}</td>
             <td class="px-4 py-3 font-mono">${item.avg || "-"}</td>
-            <td class="px-4 py-3 font-mono">${invested}</td>
+            <td class="px-4 py-3 font-mono">${hasPos ? invested.toFixed(2) : "-"}</td>
+            <td class="px-4 py-3 font-mono text-white">${liveText}</td>
+            <td class="px-4 py-3 font-mono ${pnlClass}">${pnlText}</td>
             <td class="px-4 py-3 text-right space-x-2">
               <button onclick="openFromWatchlist('${item.symbol}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-white">Chart</button>
               <button onclick="removeFromWatchlist(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-[11px] font-mono text-rose-400">Remove</button>
@@ -1182,6 +1269,23 @@
           </tr>
         `;
       }).join("");
+
+      const invEl = document.getElementById("wl-total-inv");
+      const curEl = document.getElementById("wl-total-cur");
+      const pnlEl = document.getElementById("wl-total-pnl");
+      if (invEl) invEl.textContent = totalInv > 0 ? totalInv.toFixed(2) : "--";
+      if (curEl) curEl.textContent = hasLive ? totalCur.toFixed(2) : "--";
+      if (pnlEl) {
+        if (hasLive && totalInv > 0) {
+          const net = totalCur - totalInv;
+          const pct = (net / totalInv) * 100;
+          pnlEl.textContent = `${net >= 0 ? "+" : ""}${net.toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
+          pnlEl.className = "text-xl font-bold font-mono mt-1 " + (net >= 0 ? "text-emerald-400" : "text-rose-400");
+        } else {
+          pnlEl.textContent = "--";
+          pnlEl.className = "text-xl font-bold font-mono text-slate-300 mt-1";
+        }
+      }
     }
 
     function addToWatchlist() {
