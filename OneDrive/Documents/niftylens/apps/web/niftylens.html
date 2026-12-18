@@ -518,8 +518,18 @@
               class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-44" />
             <input id="wl-qty" type="number" min="0" step="1" placeholder="Qty (opt)"
               class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-24" />
-            <input id="wl-avg" type="number" min="0" step="0.01" placeholder="Avg Price"
+            <input id="wl-target" type="number" step="any" placeholder="Target (opt)"
+            class="w-28 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+          <input id="wl-avg" type="number" min="0" step="0.01" placeholder="Avg Price"
               class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700/70 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 w-24" />
+            <button onclick="exportWatchlistCSV()"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-emerald-400 transition-colors">
+              &#8681; Export CSV
+            </button>
+            <button id="wl-auto-refresh" onclick="toggleWatchlistAutoRefresh()"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-300 transition-colors">
+              &#9201; Auto: OFF
+            </button>
             <button onclick="refreshWatchlistPrices()"
               class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition-colors">
               &#8635; Live Prices
@@ -1189,7 +1199,10 @@
       if (btn) btn.textContent = "Loading...";
       let lastErr = "";
       for (const item of list) {
-        const sym = item.symbol.trim().toUpperCase();
+        let sym = item.symbol.trim().toUpperCase();
+        if (!sym.includes(".") && !["AAPL","TSLA","MSFT","GOOG","AMZN","META","NVDA"].includes(sym)) {
+          sym = sym + ".NS";
+        }
         const url = `http://127.0.0.1:8000/api/stocks/search?symbol=${encodeURIComponent(sym)}&period=1d`;
         try {
           const res = await fetch(url);
@@ -1211,8 +1224,112 @@
       }
       if (btn) btn.innerHTML = "&#8635; Live Prices";
       renderWatchlist();
+      checkPriceAlerts();
       if (lastErr && Object.keys(wlLivePrices).length === 0) {
         alert("Live Price Error: " + lastErr);
+      }
+    }
+
+
+    let wlAutoTimer = null;
+    function toggleWatchlistAutoRefresh() {
+      const btn = document.getElementById("wl-auto-refresh");
+      if (wlAutoTimer) {
+        clearInterval(wlAutoTimer);
+        wlAutoTimer = null;
+        if (btn) {
+          btn.innerHTML = "&#9201; Auto: OFF";
+          btn.classList.remove("border-emerald-500/60", "text-emerald-400");
+        }
+      } else {
+        refreshWatchlistPrices();
+        wlAutoTimer = setInterval(refreshWatchlistPrices, 30000);
+        if (btn) {
+          btn.innerHTML = "&#9201; Auto: ON (30s)";
+          btn.classList.add("border-emerald-500/60", "text-emerald-400");
+        }
+      }
+    }
+
+
+    function exportWatchlistCSV() {
+      const list = getWatchlist();
+      if (!list.length) {
+        alert("Watchlist is empty. Add a stock first!");
+        return;
+      }
+      const rows = [["Symbol", "Qty", "Avg Price", "Invested", "Live Price", "Current Value", "P&L", "P&L %"]];
+      for (const item of list) {
+        const hasPos = item.qty > 0 && item.avg > 0;
+        const invested = hasPos ? item.qty * item.avg : 0;
+        const live = wlLivePrices[item.symbol];
+        let cur = "";
+        let pnl = "";
+        let pct = "";
+        if (typeof live === "number" && hasPos) {
+          const c = item.qty * live;
+          const p = c - invested;
+          cur = c.toFixed(2);
+          pnl = p.toFixed(2);
+          pct = ((p / invested) * 100).toFixed(2) + "%";
+        }
+        rows.push([
+          item.symbol,
+          item.qty || "",
+          item.avg || "",
+          hasPos ? invested.toFixed(2) : "",
+          typeof live === "number" ? live.toFixed(2) : "",
+          cur,
+          pnl,
+          pct
+        ]);
+      }
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "niftylens_portfolio.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+
+    function getPriceAlerts() {
+      try { return JSON.parse(localStorage.getItem("nl_price_alerts") || "{}"); }
+      catch (e) { return {}; }
+    }
+    function savePriceAlerts(alerts) {
+      localStorage.setItem("nl_price_alerts", JSON.stringify(alerts));
+    }
+    function setPriceAlert(symbol) {
+      const alerts = getPriceAlerts();
+      const cur = alerts[symbol] || "";
+      const val = prompt(`Set Target Price Alert for ${symbol} (leave blank to clear):`, cur);
+      if (val === null) return;
+      const num = parseFloat(val);
+      if (!val.trim() || isNaN(num) || num <= 0) {
+        delete alerts[symbol];
+      } else {
+        alerts[symbol] = num;
+      }
+      savePriceAlerts(alerts);
+      checkPriceAlerts();
+      renderWatchlist();
+    }
+    function checkPriceAlerts() {
+      const alerts = getPriceAlerts();
+      const triggered = [];
+      for (const [sym, target] of Object.entries(alerts)) {
+        const live = wlLivePrices[sym];
+        if (typeof live === "number" && live >= target) {
+          triggered.push(`${sym}: ?${live.toFixed(2)} (Target ?${target})`);
+        }
+      }
+      if (triggered.length > 0) {
+        alert("?? Price Alert Triggered!\n\n" + triggered.join("\n"));
       }
     }
 
