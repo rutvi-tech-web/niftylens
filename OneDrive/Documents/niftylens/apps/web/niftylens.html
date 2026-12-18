@@ -1581,5 +1581,72 @@
     <option value="META">Meta Platforms (US)</option>
   </datalist>
 
+
+  <script>
+    (function () {
+      function mountAndRenderAllocation() {
+        const table = Array.from(document.querySelectorAll("table"))
+          .find(t => t.innerText.includes("INVESTED") && t.innerText.includes("LIVE PRICE"));
+        if (!table) return;
+
+        let box = document.getElementById("wl-allocation");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "wl-allocation";
+          box.className = "mt-4 mb-5 p-4 rounded-2xl border border-slate-800 bg-slate-900/60";
+          const wrap = table.closest("div") || table;
+          wrap.parentNode.insertBefore(box, wrap);
+        }
+
+        let list = [];
+        try {
+          list = typeof getWatchlist === "function"
+            ? getWatchlist()
+            : JSON.parse(localStorage.getItem("nl_watchlist") || localStorage.getItem("watchlist") || "[]");
+        } catch (e) {}
+
+        const items = list
+          .map(it => ({
+            sym: it.symbol || "",
+            val: (Number(it.qty) > 0 && Number(it.avg) > 0) ? Number(it.qty) * Number(it.avg) : 0
+          }))
+          .filter(x => x.val > 0);
+
+        const total = items.reduce((s, x) => s + x.val, 0);
+        if (!total) {
+          box.style.display = "none";
+          return;
+        }
+        box.style.display = "block";
+        const colors = ["#10b981", "#38bdf8", "#a855f7", "#f59e0b", "#f43f5e", "#14b8a6", "#6366f1", "#eab308"];
+
+        const barHtml = items.map((x, i) => {
+          const pct = (x.val / total) * 100;
+          return `<div style="width:${pct.toFixed(2)}%;background:${colors[i % colors.length]}" title="${x.sym}: ${pct.toFixed(1)}%"></div>`;
+        }).join("");
+
+        const legendHtml = items.map((x, i) => {
+          const pct = (x.val / total) * 100;
+          return `<span class="inline-flex items-center gap-1.5 font-mono">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${colors[i % colors.length]}"></span>
+            ${x.sym}: ${pct.toFixed(1)}%
+          </span>`;
+        }).join("");
+
+        box.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400">Portfolio Allocation</h4>
+            <span class="text-xs font-mono text-emerald-400">Total: &#8377;${total.toFixed(2)}</span>
+          </div>
+          <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-800 mb-3">${barHtml}</div>
+          <div class="flex flex-wrap gap-3 text-xs text-slate-300">${legendHtml}</div>
+        `;
+      }
+
+      window.addEventListener("load", () => setTimeout(mountAndRenderAllocation, 300));
+      setInterval(mountAndRenderAllocation, 1500);
+    })();
+  </script>
+
 </body>
 </html>
