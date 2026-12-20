@@ -725,7 +725,28 @@
     function renderCandleChart(data) {
       const container = document.getElementById("candleChart");
       container.innerHTML = "";
-      if (!data.chart || !data.chart.ohlc || !data.chart.ohlc.length) {
+      let ohlcData = (data.chart && Array.isArray(data.chart.ohlc) && data.chart.ohlc.length) ? data.chart.ohlc : null;
+      if (!ohlcData && data.chart && Array.isArray(data.chart.labels)) {
+        const prices = data.chart.prices || data.chart.values || data.chart.data || [];
+        if (prices.length) {
+          ohlcData = data.chart.labels.map((lbl, i) => {
+            const close = Number(prices[i]) || 0;
+            const open = i > 0 ? (Number(prices[i - 1]) || close) : close;
+            const spread = Math.max(close * 0.004, Math.abs(close - open) * 0.35);
+            const high = Math.max(open, close) + spread;
+            const low = Math.max(0.01, Math.min(open, close) - spread);
+            const d = new Date(lbl);
+            const time = !isNaN(d.getTime())
+              ? (currentPeriod === "1d" || currentPeriod === "1wk"
+                  ? Math.floor(d.getTime() / 1000)
+                  : d.toISOString().slice(0, 10))
+              : Math.floor(Date.now() / 1000) - (prices.length - i) * 86400;
+            return { time, open, high, low, close };
+          }).filter(c => c.close > 0);
+          data.chart.ohlc = ohlcData;
+        }
+      }
+      if (!ohlcData || !ohlcData.length) {
         container.innerHTML = '<div class="flex items-center justify-center h-full text-xs font-mono text-slate-400">OHLC data not available ? switch to Line view.</div>';
         return;
       }
