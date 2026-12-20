@@ -1,22 +1,16 @@
-# NiftyLens — Fintech Market Terminal
+# NiftyLens
 
-A modern fintech market terminal built with **FastAPI**, **Tailwind CSS**, and **yfinance** featuring interactive charts, strategy backtesting, and a browser-persisted portfolio tracker.
+High-performance Indian & Global fintech terminal built with **FastAPI**, **yfinance**, and **Tailwind CSS**.
 
-## Features
-- **Stock Search & Market Data:** Search NSE, BSE, and global tickers with live pricing powered by `yfinance`.
-- **Interactive OHLC Candlestick Charts:** Visual price action analysis across multiple timeframes (`1d`, `1wk`, `1mo`, `6mo`, `1y`, `5y`).
-- **Backtester Pro:** Test EMA/RSI trading strategies with Stop-Loss, Target Profit, slippage controls, and CSV export.
-- **Watchlist & Portfolio Tracker:** Track holdings with `localStorage` persistence, summary cards (**Total Invested**, **Current Value**, **Overall P&L**), and live price updates.
-
-## Tech Stack
-- **Backend:** FastAPI, Python, `yfinance`
-- **Frontend:** HTML, Tailwind CSS, JavaScript (`localStorage`)
+## Key Features
+- **Live NIFTY 50 & Stock Explorer:** Smooth Canvas line chart and LightweightCharts Candlestick view with automatic OHLC fallback.
+- **Dynamic Backend Autocomplete:** Real-time `/api/stocks/suggest` ticker lookup.
+- **Watchlist & Portfolio:** Live P&L tracking, CSV export, and `localStorage` persistence.
+- **NiftyLens Edge & Phase 2 Intelligence:**
+  - *Why Did My Stock Move?* ? Instant macro, flow & sector causal breakdown.
+  - *Time Machine ? Regret Tracker* ? Missed profit / saved loss & discipline score.
+  - Macro-Domino simulator, Sector X-Ray, and Panic/FOMO meter.
 
 ## Local Setup
-
-### 1. Start the Backend (FastAPI)
-```powershell
-cd services/api
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+1. Backend: `cd services/api && uvicorn app.main:app --reload`
+2. Frontend: Open `apps/web/niftylens.html` with Live Server.
