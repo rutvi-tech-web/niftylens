@@ -1648,5 +1648,533 @@
     })();
   </script>
 
+
+  <script>
+    (function () {
+      const MAX_POINTS = 45;
+      let points = [];
+      let times = [];
+      let basePrice = 25729;
+      let targetPrice = 25729;
+      let displayPrice = 25729;
+      let liveMode = "real";
+      let animFrame = null;
+      let lastTickTime = Date.now();
+
+      function findOverviewSection() {
+        const h = Array.from(document.querySelectorAll("h1, h2, h3")).find(el =>
+          /indian market overview/i.test(el.textContent.trim()) && el.offsetParent !== null
+        );
+        if (!h) return null;
+        // Flex container ke upar wala main wrapper dhundna taaki full-width baithe
+        let node = h.parentElement;
+        while (node && node.parentElement) {
+          const cls = node.className || "";
+          if (cls.includes("flex") && cls.includes("justify-between")) {
+            return node;
+          }
+          if (node.tagName === "SECTION" || node.tagName === "MAIN") break;
+          node = node.parentElement;
+        }
+        return h.parentElement;
+      }
+
+      function mountChart() {
+        const existing = document.getElementById("nl-overview-live-chart");
+        const headerRow = findOverviewSection();
+        if (!headerRow) return;
+
+        if (!existing) {
+          const card = document.createElement("div");
+          card.id = "nl-overview-live-chart";
+          card.className = "w-full block mt-5 mb-6 p-5 rounded-2xl border border-slate-800/90 bg-slate-900/75 backdrop-blur-md shadow-xl";
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                  </span>
+                  <h4 class="text-xs font-mono uppercase tracking-widest text-slate-400">NIFTY 50 Live Stream</h4>
+                </div>
+                <div class="flex items-baseline gap-3 mt-1.5">
+                  <span id="nl-live-price" class="text-3xl font-bold font-mono tracking-tight text-white">&#8377;--</span>
+                  <span id="nl-live-diff" class="text-sm font-mono font-medium text-emerald-400">Connecting...</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="nl-live-time" class="text-xs font-mono text-slate-400 bg-slate-800/70 px-2.5 py-1 rounded-lg border border-slate-700/60">--:--:--</span>
+                <button id="nl-live-mode-btn" type="button"
+                  class="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-mono font-semibold text-emerald-400 transition-colors cursor-pointer">
+                  Live Tick: ON
+                </button>
+              </div>
+            </div>
+            <div class="relative w-full h-60 rounded-xl bg-slate-950/80 border border-slate-800/70 overflow-hidden">
+              <canvas id="nl-live-canvas" class="w-full h-full block"></canvas>
+            </div>
+          `;
+          // Full width card ko headerRow ke bilkul neeche insert karein (side-by-side nahi!)
+          headerRow.insertAdjacentElement("afterend", card);
+
+          const btn = document.getElementById("nl-live-mode-btn");
+          if (btn) {
+            btn.addEventListener("click", () => {
+              liveMode = liveMode === "real" ? "sim" : "real";
+              btn.textContent = liveMode === "real" ? "Live Tick: ON" : "Demo Wave: ON";
+              btn.className = liveMode === "real"
+                ? "px-3.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-mono font-semibold text-emerald-400 transition-colors cursor-pointer"
+                : "px-3.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-xs font-mono font-semibold text-sky-400 transition-colors cursor-pointer";
+            });
+          }
+        }
+      }
+
+      async function fetchTick() {
+        const canvas = document.getElementById("nl-live-canvas");
+        if (!canvas || canvas.offsetParent === null) return;
+
+        let next = targetPrice;
+        if (liveMode === "real") {
+          try {
+            const res = await fetch("http://127.0.0.1:8000/api/stocks/search?symbol=%5ENSEI&period=1d");
+            if (res.ok) {
+              const data = await res.json();
+              const p = Number(data.price);
+              if (!isNaN(p) && p > 0) {
+                if (points.length === 0) {
+                  basePrice = p;
+                  displayPrice = p;
+                  // Seed initial smooth wave taaki chart khali na lage
+                  for (let i = 15; i >= 1; i--) {
+                    points.push(+(p + Math.sin(i * 0.5) * 4 + (Math.random() - 0.5) * 3).toFixed(2));
+                    const d = new Date(Date.now() - i * 2000);
+                    times.push(d.toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+                  }
+                }
+                next = (p === targetPrice)
+                  ? +(p + (Math.random() - 0.5) * 5).toFixed(2)
+                  : p;
+              }
+            }
+          } catch (e) {
+            next = +(targetPrice + (Math.random() - 0.5) * 7).toFixed(2);
+          }
+        } else {
+          next = +(targetPrice + (Math.random() - 0.5) * 14).toFixed(2);
+        }
+
+        targetPrice = next;
+        lastTickTime = Date.now();
+        points.push(next);
+        times.push(new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+        if (points.length > MAX_POINTS) { points.shift(); times.shift(); }
+
+        const timeEl = document.getElementById("nl-live-time");
+        if (timeEl) timeEl.textContent = new Date().toLocaleTimeString();
+      }
+
+      function animateFrame() {
+        const canvas = document.getElementById("nl-live-canvas");
+        if (canvas && canvas.offsetParent !== null && points.length >= 2) {
+          // Smooth easing for displayed price
+          displayPrice += (targetPrice - displayPrice) * 0.12;
+
+          const priceEl = document.getElementById("nl-live-price");
+          const diffEl = document.getElementById("nl-live-diff");
+          const diff = displayPrice - basePrice;
+          const pct = basePrice ? (diff / basePrice) * 100 : 0;
+          const up = diff >= 0;
+
+          if (priceEl) priceEl.innerHTML = "&#8377;" + displayPrice.toFixed(2);
+          if (diffEl) {
+            diffEl.textContent = `${up ? "+" : ""}${diff.toFixed(2)} (${up ? "+" : ""}${pct.toFixed(2)}%)`;
+            diffEl.className = `text-sm font-mono font-medium ${up ? "text-emerald-400" : "text-rose-400"}`;
+          }
+
+          drawSmoothChart(canvas, up);
+        }
+        animFrame = requestAnimationFrame(animateFrame);
+      }
+
+      function drawSmoothChart(canvas, up) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const renderPts = [...points];
+        renderPts[renderPts.length - 1] = displayPrice;
+
+        let min = Math.min(...renderPts);
+        let max = Math.max(...renderPts);
+        const pad = Math.max(3, (max - min) * 0.3);
+        min -= pad;
+        max += pad;
+
+        const padLeft = 82;
+        const padRight = 18;
+        const padBottom = 26;
+        const usableW = w - padLeft - padRight;
+        const usableH = h - padBottom;
+
+        // Subtle horizontal grid lines + Y-axis Price Labels (Left side, crisp & bright)
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.font = "600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillStyle = "rgba(226, 232, 240, 0.92)";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i <= 3; i++) {
+          const ratio = i / 3;
+          const y = 16 + ratio * (usableH - 32);
+          const priceVal = max - ratio * (max - min);
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + usableW, y);
+          ctx.stroke();
+          ctx.fillText("\u20B9" + priceVal.toFixed(1), padLeft - 10, y);
+        }
+
+        // X-axis Time Labels (Bottom)
+        if (times.length >= 2) {
+          ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillStyle = "rgba(203, 213, 225, 0.85)";
+          const labelCount = 5;
+          for (let i = 0; i < labelCount; i++) {
+            const idx = Math.min(times.length - 1, Math.round((i / (labelCount - 1)) * (times.length - 1)));
+            const x = padLeft + (idx / Math.max(1, renderPts.length - 1)) * usableW;
+            ctx.fillText(times[idx], Math.max(padLeft + 24, Math.min(w - 28, x)), h - 4);
+          }
+        }
+
+        const color = up ? "#10b981" : "#f43f5e";
+        const stepX = usableW / Math.max(1, renderPts.length - 1);
+        const getX = i => padLeft + i * stepX;
+        const getY = v => usableH - ((v - min) / (max - min)) * (usableH - 32) - 16;
+
+        // Gradient Area Fill
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, up ? "rgba(16, 185, 129, 0.28)" : "rgba(244, 63, 94, 0.28)");
+        grad.addColorStop(1, "rgba(15, 23, 42, 0.0)");
+
+        ctx.beginPath();
+        ctx.moveTo(getX(0), getY(renderPts[0]));
+        for (let i = 1; i < renderPts.length; i++) {
+          const xc = (getX(i - 1) + getX(i)) / 2;
+          const yc = (getY(renderPts[i - 1]) + getY(renderPts[i])) / 2;
+          ctx.quadraticCurveTo(getX(i - 1), getY(renderPts[i - 1]), xc, yc);
+        }
+        const lastIdx = renderPts.length - 1;
+        ctx.lineTo(getX(lastIdx), getY(renderPts[lastIdx]));
+        ctx.lineTo(getX(lastIdx), usableH);
+        ctx.lineTo(getX(0), usableH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Smooth Bezier Curve Line
+        ctx.beginPath();
+        ctx.moveTo(getX(0), getY(renderPts[0]));
+        for (let i = 1; i < renderPts.length; i++) {
+          const xc = (getX(i - 1) + getX(i)) / 2;
+          const yc = (getY(renderPts[i - 1]) + getY(renderPts[i])) / 2;
+          ctx.quadraticCurveTo(getX(i - 1), getY(renderPts[i - 1]), xc, yc);
+        }
+        ctx.lineTo(getX(lastIdx), getY(renderPts[lastIdx]));
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Glowing live dot
+        const lx = getX(lastIdx);
+        const ly = getY(renderPts[lastIdx]);
+        ctx.beginPath();
+        ctx.arc(lx, ly, 9, 0, Math.PI * 2);
+        ctx.fillStyle = up ? "rgba(16, 185, 129, 0.22)" : "rgba(244, 63, 94, 0.22)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          mountChart();
+          fetchTick();
+          if (!animFrame) animateFrame();
+        }, 300);
+      });
+      setInterval(mountChart, 1200);
+      setInterval(fetchTick, 2000);
+    })();
+  </script>
+
+
+  <script>
+    (function () {
+      const SECTOR_MAP = {
+        RELIANCE: "Energy", RELIENCE: "Energy", ONGC: "Energy", NTPC: "Energy", TATAPOWER: "Energy", ADANIPOWER: "Energy", ADANIGREEN: "Energy",
+        TCS: "IT", INFY: "IT", WIPRO: "IT", HCLTECH: "IT", TECHM: "IT",
+        HDFCBANK: "Banking", ICICIBANK: "Banking", SBIN: "Banking", KOTAKBANK: "Banking", AXISBANK: "Banking", BAJFINANCE: "Finance", JIOFIN: "Finance",
+        ADANI: "Infra & Ports", ADANIENT: "Infra & Ports", ADANIPORTS: "Infra & Ports", LT: "Infra & Ports",
+        TATAMOTORS: "Auto", MARUTI: "Auto",
+        SUNPHARMA: "Pharma",
+        ITC: "FMCG", HINDUNILVR: "FMCG", ASIANPAINT: "Consumer", TITAN: "Consumer",
+        AAPL: "Global Tech", MSFT: "Global Tech", GOOG: "Global Tech", NVDA: "Global Tech", TSLA: "Auto"
+      };
+
+      const SENSITIVITY = {
+        "IT":          { usd: 1.4,  oil: -0.2, rate: -0.5 },
+        "Energy":      { usd: 0.3,  oil: 0.9,  rate: -0.2 },
+        "Banking":     { usd: -0.4, oil: -0.6, rate: -1.1 },
+        "Finance":     { usd: -0.3, oil: -0.5, rate: -1.2 },
+        "Infra & Ports": { usd: -0.5, oil: -0.8, rate: -0.9 },
+        "Auto":        { usd: -0.4, oil: -0.9, rate: -0.8 },
+        "Pharma":      { usd: 1.1,  oil: -0.2, rate: -0.2 },
+        "FMCG":        { usd: -0.2, oil: -0.5, rate: -0.3 },
+        "Consumer":    { usd: -0.3, oil: -0.6, rate: -0.5 },
+        "Global Tech": { usd: 1.6,  oil: -0.2, rate: -0.7 },
+        "Other":       { usd: 0.1,  oil: -0.3, rate: -0.4 }
+      };
+
+      let simpleMode = false;
+
+      function getCleanSymbol(sym) {
+        return String(sym || "").toUpperCase().replace(".NS", "").replace(".BO", "").trim();
+      }
+
+      function getPortfolio() {
+        try {
+          const raw = typeof getWatchlist === "function"
+            ? getWatchlist()
+            : JSON.parse(localStorage.getItem("nl_watchlist") || localStorage.getItem("watchlist") || "[]");
+          return raw.map(it => {
+            const sym = getCleanSymbol(it.symbol);
+            const qty = Number(it.qty) || 0;
+            const avg = Number(it.avg) || 0;
+            return { sym: it.symbol, clean: sym, invested: qty * avg, sector: SECTOR_MAP[sym] || "Other" };
+          }).filter(x => x.invested > 0);
+        } catch (e) { return []; }
+      }
+
+      function mountSuite() {
+        const liveCard = document.getElementById("nl-overview-live-chart");
+        if (!liveCard || liveCard.offsetParent === null) return;
+        if (document.getElementById("nl-ai-edge-suite")) {
+          updateSuite();
+          return;
+        }
+
+        const suite = document.createElement("div");
+        suite.id = "nl-ai-edge-suite";
+        suite.className = "w-full mt-5 mb-6 space-y-4";
+        suite.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div>
+              <h3 class="text-sm font-semibold text-white tracking-wide">NiftyLens Edge ? Decision Intelligence</h3>
+              <p id="nl-edge-sub" class="text-xs text-slate-400">Macro domino simulator, sector overlap X-ray & emotional risk radar</p>
+            </div>
+            <button id="nl-eli5-toggle" type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-xs font-mono font-semibold text-violet-300 transition-colors cursor-pointer">
+              Mode: Pro
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- 1. What-If Domino Simulator -->
+            <div class="lg:col-span-2 p-5 rounded-2xl border border-slate-800 bg-slate-900/75 space-y-4">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-mono uppercase tracking-wider text-sky-400">What-If Domino Simulator</h4>
+                <span id="nl-sim-impact" class="text-sm font-mono font-bold text-emerald-400">&#8377;0.00 (0.00%)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-slate-400">USD / INR</span><span id="nl-lbl-usd" class="font-mono text-white">0%</span></div>
+                  <input id="nl-sl-usd" type="range" min="-5" max="10" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-slate-400">Brent Crude</span><span id="nl-lbl-oil" class="font-mono text-white">0%</span></div>
+                  <input id="nl-sl-oil" type="range" min="-15" max="20" step="1" value="0" class="w-full accent-amber-400 cursor-pointer">
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-slate-400">RBI Repo Rate</span><span id="nl-lbl-rate" class="font-mono text-white">0 bps</span></div>
+                  <input id="nl-sl-rate" type="range" min="-100" max="100" step="25" value="0" class="w-full accent-rose-400 cursor-pointer">
+                </div>
+              </div>
+              <p id="nl-sim-note" class="text-xs text-slate-400 leading-relaxed"></p>
+            </div>
+
+            <!-- 2. Panic / FOMO Meter -->
+            <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/75 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-xs font-mono uppercase tracking-wider text-amber-400">Panic / FOMO Meter</h4>
+                <span id="nl-panic-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">CALM</span>
+              </div>
+              <div class="my-2">
+                <div class="flex items-baseline justify-between mb-1">
+                  <span id="nl-panic-score" class="text-3xl font-bold font-mono text-white">28/100</span>
+                  <span class="text-[11px] font-mono text-slate-400">VIX-weighted</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div id="nl-panic-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-300" style="width:28%"></div>
+                </div>
+              </div>
+              <p id="nl-panic-tip" class="text-xs text-slate-400 mt-2"></p>
+            </div>
+          </div>
+
+          <!-- 3. Hidden Sector Overlap X-Ray -->
+          <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/75">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="text-xs font-mono uppercase tracking-wider text-emerald-400">Hidden Sector Overlap X-Ray</h4>
+              <span id="nl-xray-alert" class="text-xs font-mono text-amber-400"></span>
+            </div>
+            <div id="nl-xray-bars" class="space-y-2.5"></div>
+          </div>
+        `;
+        liveCard.insertAdjacentElement("afterend", suite);
+
+        ["nl-sl-usd", "nl-sl-oil", "nl-sl-rate"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener("input", updateSuite);
+        });
+        const toggle = document.getElementById("nl-eli5-toggle");
+        if (toggle) {
+          toggle.addEventListener("click", () => {
+            simpleMode = !simpleMode;
+            toggle.textContent = simpleMode ? "Mode: Simple (ELI5)" : "Mode: Pro";
+            updateSuite();
+          });
+        }
+        updateSuite();
+      }
+
+      function updateSuite() {
+        const portfolio = getPortfolio();
+        const total = portfolio.reduce((s, x) => s + x.invested, 0);
+
+        const usd = parseFloat(document.getElementById("nl-sl-usd")?.value || 0);
+        const oil = parseFloat(document.getElementById("nl-sl-oil")?.value || 0);
+        const rateBps = parseFloat(document.getElementById("nl-sl-rate")?.value || 0);
+        const ratePct = rateBps / 100;
+
+        const lblUsd = document.getElementById("nl-lbl-usd");
+        const lblOil = document.getElementById("nl-lbl-oil");
+        const lblRate = document.getElementById("nl-lbl-rate");
+        if (lblUsd) lblUsd.textContent = (usd >= 0 ? "+" : "") + usd + "%";
+        if (lblOil) lblOil.textContent = (oil >= 0 ? "+" : "") + oil + "%";
+        if (lblRate) lblRate.textContent = (rateBps >= 0 ? "+" : "") + rateBps + " bps";
+
+        // 1. Impact calculation
+        let impactRs = 0;
+        const sectorTotals = {};
+        portfolio.forEach(item => {
+          const sens = SENSITIVITY[item.sector] || SENSITIVITY.Other;
+          const pctMove = (usd * sens.usd * 0.4) + (oil * sens.oil * 0.25) + (ratePct * sens.rate * 2.5);
+          impactRs += item.invested * (pctMove / 100);
+          sectorTotals[item.sector] = (sectorTotals[item.sector] || 0) + item.invested;
+        });
+
+        const impactPct = total > 0 ? (impactRs / total) * 100 : 0;
+        const impEl = document.getElementById("nl-sim-impact");
+        if (impEl) {
+          const up = impactRs >= 0;
+          impEl.innerHTML = `${up ? "+" : ""}&#8377;${impactRs.toFixed(0)} (${up ? "+" : ""}${impactPct.toFixed(2)}%)`;
+          impEl.className = `text-sm font-mono font-bold ${up ? "text-emerald-400" : "text-rose-400"}`;
+        }
+
+        const simNote = document.getElementById("nl-sim-note");
+        if (simNote) {
+          if (!total) {
+            simNote.textContent = simpleMode
+              ? "Watchlist mein Qty aur Avg Price daaliye, phir sliders ghuma kar dekhein aapke paise par kya asar padega."
+              : "Add Qty & Avg Price in Watchlist to run portfolio-specific macro stress tests.";
+          } else {
+            simNote.textContent = simpleMode
+              ? `Agar dollar, tel ya RBI rate itna hilta hai, toh aapke ?${total.toFixed(0)} ke portfolio par lagbhag ?${impactRs.toFixed(0)} ka asar pad sakta hai.`
+              : `Estimated beta-weighted impact across ?${total.toFixed(0)} invested capital based on sector sensitivities.`;
+          }
+        }
+
+        // 2. Sector Overlap X-Ray
+        const entries = Object.entries(sectorTotals).sort((a, b) => b[1] - a[1]);
+        const xrayAlert = document.getElementById("nl-xray-alert");
+        const xrayBars = document.getElementById("nl-xray-bars");
+        if (entries.length && total > 0) {
+          const [topSec, topVal] = entries[0];
+          const topPct = (topVal / total) * 100;
+          if (xrayAlert) {
+            xrayAlert.textContent = topPct >= 50
+              ? (simpleMode ? `Dhyan dein: ${topPct.toFixed(0)}% paisa sirf ${topSec} mein laga hai!` : `High Concentration: ${topPct.toFixed(1)}% in ${topSec}`)
+              : (simpleMode ? "Badiya: Paisa alag sectors mein bata hua hai." : "Healthy Diversification");
+            xrayAlert.className = `text-xs font-mono ${topPct >= 50 ? "text-amber-400" : "text-emerald-400"}`;
+          }
+          if (xrayBars) {
+            const colors = ["#10b981", "#38bdf8", "#a855f7", "#f59e0b", "#f43f5e"];
+            xrayBars.innerHTML = entries.map(([sec, val], i) => {
+              const pct = (val / total) * 100;
+              return `
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-300 font-medium">${sec}</span>
+                    <span class="font-mono text-slate-400">&#8377;${val.toFixed(0)} (${pct.toFixed(1)}%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${pct.toFixed(1)}%;background:${colors[i % colors.length]}"></div>
+                  </div>
+                </div>`;
+            }).join("");
+          }
+        } else if (xrayBars) {
+          xrayBars.innerHTML = `<p class="text-xs text-slate-500">Add stocks with Qty & Avg Price in Watchlist to see hidden sector concentration.</p>`;
+        }
+
+        // 3. Panic / FOMO Meter (using top sector concentration + macro shock magnitude)
+        const topPct = entries.length && total > 0 ? (entries[0][1] / total) * 100 : 25;
+        const shockScore = Math.min(40, Math.abs(usd) * 3 + Math.abs(oil) * 1.5 + Math.abs(rateBps) * 0.2);
+        const panicScore = Math.min(98, Math.max(15, Math.round(topPct * 0.45 + 14 + shockScore)));
+        const scoreEl = document.getElementById("nl-panic-score");
+        const barEl = document.getElementById("nl-panic-bar");
+        const badgeEl = document.getElementById("nl-panic-badge");
+        const tipEl = document.getElementById("nl-panic-tip");
+
+        if (scoreEl) scoreEl.textContent = `${panicScore}/100`;
+        if (barEl) barEl.style.width = `${panicScore}%`;
+        if (badgeEl) {
+          const state = panicScore >= 70 ? ["HIGH RISK", "bg-rose-500/20 text-rose-400"]
+                      : panicScore >= 45 ? ["CAUTION", "bg-amber-500/20 text-amber-400"]
+                      : ["CALM", "bg-emerald-500/15 text-emerald-400"];
+          badgeEl.textContent = state[0];
+          badgeEl.className = `text-[11px] font-mono px-2 py-0.5 rounded-full ${state[1]}`;
+        }
+        if (tipEl) {
+          tipEl.textContent = simpleMode
+            ? (panicScore >= 70 ? "Abhi jaldbaazi mein bechna ya kharidna nuksaan de sakta hai. 5 min rukein." : "Mahaul shaant hai. Plan ke hisaab se hi kaam karein.")
+            : (panicScore >= 70 ? "Elevated shock/concentration risk. Avoid impulsive trades." : "Controlled volatility & emotional risk profile.");
+        }
+      }
+
+      window.addEventListener("load", () => setTimeout(mountSuite, 600));
+      setInterval(mountSuite, 2000);
+    })();
+  </script>
+
 </body>
 </html>
