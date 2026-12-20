@@ -2278,5 +2278,258 @@
     })();
   </script>
 
+
+  <script>
+    (function () {
+      const TM_KEY = "nl_time_machine_v1";
+
+      const SECTOR_MAP = {
+        RELIANCE: "Energy", ONGC: "Energy", NTPC: "Energy", TATAPOWER: "Energy", ADANIPOWER: "Energy",
+        TCS: "IT", INFY: "IT", WIPRO: "IT", HCLTECH: "IT", TECHM: "IT",
+        HDFCBANK: "Banking", ICICIBANK: "Banking", SBIN: "Banking", KOTAKBANK: "Banking", AXISBANK: "Banking", BAJFINANCE: "Finance",
+        ADANIENT: "Infra", ADANIPORTS: "Infra", LT: "Infra",
+        TATAMOTORS: "Auto", MARUTI: "Auto",
+        SUNPHARMA: "Pharma", ITC: "FMCG", HINDUNILVR: "FMCG", TITAN: "Consumer",
+        AAPL: "Global Tech", MSFT: "Global Tech", GOOGL: "Global Tech", NVDA: "Global Tech", TSLA: "Auto"
+      };
+
+      const DRIVERS_BY_SECTOR = {
+        "IT": [
+          { label: "USD/INR & US Tech Cues", weight: 45, color: "#38bdf8", note: "Export revenue sensitivity to dollar strength & NASDAQ sentiment." },
+          { label: "FII / Institutional Flow", weight: 30, color: "#a855f7", note: "Foreign fund allocation swings across large-cap IT." },
+          { label: "Order Book & Margin Outlook", weight: 25, color: "#10b981", note: "Deal pipeline momentum & quarterly guidance pricing." }
+        ],
+        "Energy": [
+          { label: "Brent Crude & Refining Spreads", weight: 50, color: "#f59e0b", note: "Direct margin impact from global crude price swings." },
+          { label: "DII / Index Weight Flows", weight: 30, color: "#10b981", note: "NIFTY 50 heavyweight rebalancing & domestic inflows." },
+          { label: "Policy & Capex News", weight: 20, color: "#38bdf8", note: "Green energy, telecom or regulatory triggers." }
+        ],
+        "Banking": [
+          { label: "RBI Rate & Liquidity Cues", weight: 45, color: "#f43f5e", note: "NIM sensitivity to repo rate expectations & bond yields." },
+          { label: "FII Bank Nifty Positioning", weight: 35, color: "#a855f7", note: "Heavy derivatives & institutional cash flow activity." },
+          { label: "Credit Growth & Asset Quality", weight: 20, color: "#10b981", note: "Quarterly deposit growth & NPA trend stability." }
+        ],
+        "Global Tech": [
+          { label: "US Yields & Fed Rate Path", weight: 45, color: "#38bdf8", note: "Valuation multiple sensitivity to US 10Y Treasury yields." },
+          { label: "AI & Earnings Momentum", weight: 35, color: "#10b981", note: "Revenue beat expectations & sector leadership flows." },
+          { label: "USD/INR FX Impact", weight: 20, color: "#f59e0b", note: "Currency translation effect for Indian investors." }
+        ],
+        "Default": [
+          { label: "Broad Market & NIFTY Beta", weight: 40, color: "#10b981", note: "Correlation with headline index & India VIX shifts." },
+          { label: "Sector Rotation & Flows", weight: 35, color: "#38bdf8", note: "Institutional buying/selling within peer stocks." },
+          { label: "Price Action & Volume", weight: 25, color: "#a855f7", note: "Breakout/breakdown levels & intraday liquidity." }
+        ]
+      };
+
+      function cleanSym(s) {
+        return String(s || "").toUpperCase().replace(".NS", "").replace(".BO", "").trim();
+      }
+
+      function getWatchlistItems() {
+        try {
+          if (typeof getWatchlist === "function") return getWatchlist() || [];
+          return JSON.parse(localStorage.getItem("nl_watchlist") || localStorage.getItem("watchlist") || "[]");
+        } catch (e) { return []; }
+      }
+
+      function loadTM() {
+        try {
+          return JSON.parse(localStorage.getItem(TM_KEY) || "[]");
+        } catch (e) { return []; }
+      }
+
+      function saveTM(list) {
+        localStorage.setItem(TM_KEY, JSON.stringify(list));
+      }
+
+      function findWatchlistContainer() {
+        // Seedha Watchlist heading ya uske neeche wali table dhundna
+        const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4"));
+        const wl = headings.find(h => /watchlist\s*&\s*portfolio|watchlist/i.test(h.textContent.trim()) && h.offsetParent !== null);
+        if (!wl) return null;
+        const sec = wl.closest("section") || wl.closest(".space-y-6") || wl.parentElement.parentElement.parentElement;
+        return sec || wl.parentElement.parentElement;
+      }
+
+      function mountPhase2() {
+        const host = findWatchlistContainer();
+        if (!host) return;
+        const all = document.querySelectorAll("#nl-phase2-suite");
+        if (all.length > 1) {
+          for (let i = 1; i < all.length; i++) all[i].remove();
+        }
+        if (all.length > 0) { if (all[0].parentElement !== host) host.appendChild(all[0]);
+          syncDropdown();
+          renderTimeMachine();
+          return;
+        }
+
+        const wrap = document.createElement("div");
+        wrap.id = "nl-phase2-suite";
+        wrap.className = "w-full mt-6 mb-8 grid grid-cols-1 lg:grid-cols-2 gap-4";
+        wrap.innerHTML = `
+          <!-- 1. Why Did My Stock Move? -->
+          <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/75 backdrop-blur-sm flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-mono uppercase tracking-wider text-sky-400">Why Did My Stock Move?</h4>
+                <p class="text-xs text-slate-400 mt-0.5">Instant macro, flow & sector causal breakdown</p>
+              </div>
+              <select id="nl-why-select"
+                class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-sky-400">
+                <option value="RELIANCE.NS">RELIANCE.NS</option>
+              </select>
+            </div>
+            <div id="nl-why-content" class="space-y-3"></div>
+          </div>
+
+          <!-- 2. Time Machine (Regret & Discipline Tracker) -->
+          <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/75 backdrop-blur-sm flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-mono uppercase tracking-wider text-violet-400">Time Machine - Regret Tracker</h4>
+                <p class="text-xs text-slate-400 mt-0.5">Track missed profits, saved losses & discipline score</p>
+              </div>
+              <span id="nl-discipline-badge" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">
+                Discipline: --/100
+              </span>
+            </div>
+
+            <form id="nl-tm-form" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <input id="nl-tm-sym" type="text" placeholder="TCS.NS" required
+                class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+              <input id="nl-tm-entry" type="number" step="0.01" placeholder="Missed Price" required
+                class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+              <input id="nl-tm-now" type="number" step="0.01" placeholder="Current Price" required
+                class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+              <button type="submit"
+                class="px-3 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 font-semibold cursor-pointer">
+                + Log
+              </button>
+            </form>
+
+            <div id="nl-tm-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+          </div>
+        `;
+        host.appendChild(wrap);
+
+        const sel = document.getElementById("nl-why-select");
+        if (sel) sel.addEventListener("change", renderWhy);
+
+        const form = document.getElementById("nl-tm-form");
+        if (form) {
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const sym = document.getElementById("nl-tm-sym").value.trim().toUpperCase();
+            const entry = parseFloat(document.getElementById("nl-tm-entry").value);
+            const now = parseFloat(document.getElementById("nl-tm-now").value);
+            if (!sym || isNaN(entry) || isNaN(now) || entry <= 0) return;
+            const list = loadTM();
+            list.unshift({ id: Date.now(), sym, entry, now });
+            saveTM(list);
+            form.reset();
+            renderTimeMachine();
+          });
+        }
+
+        syncDropdown();
+        renderWhy();
+        renderTimeMachine();
+      }
+
+      function syncDropdown() {
+        const sel = document.getElementById("nl-why-select");
+        if (!sel) return;
+        const wl = getWatchlistItems();
+        const syms = wl.length ? wl.map(x => x.symbol).filter(Boolean) : ["RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "AAPL"];
+        const current = sel.value;
+        const existingOpts = Array.from(sel.options).map(o => o.value).join(",");
+        if (syms.join(",") !== existingOpts) {
+          sel.innerHTML = syms.map(s => `<option value="${s}">${s}</option>`).join("");
+          if (syms.includes(current)) sel.value = current;
+          renderWhy();
+        }
+      }
+
+      function renderWhy() {
+        const sel = document.getElementById("nl-why-select");
+        const box = document.getElementById("nl-why-content");
+        if (!sel || !box) return;
+        const sym = sel.value || "RELIANCE.NS";
+        const sector = SECTOR_MAP[cleanSym(sym)] || "Default";
+        const drivers = DRIVERS_BY_SECTOR[sector] || DRIVERS_BY_SECTOR.Default;
+
+        box.innerHTML = `
+          <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800">
+            <span class="font-mono font-semibold text-white">${sym}</span>
+            <span class="font-mono text-slate-400">Sector: <span class="text-emerald-400">${sector}</span></span>
+          </div>
+          ${drivers.map(d => `
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-200 font-medium">${d.label}</span>
+                <span class="font-mono text-slate-400">${d.weight}% weight</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full" style="width:${d.weight}%;background:${d.color}"></div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">${d.note}</p>
+            </div>
+          `).join("")}
+        `;
+      }
+
+      function renderTimeMachine() {
+        const box = document.getElementById("nl-tm-list");
+        const badge = document.getElementById("nl-discipline-badge");
+        if (!box) return;
+        const list = loadTM();
+        if (!list.length) {
+          box.innerHTML = `<p class="text-xs text-slate-500 py-2">No entries yet. Log a stock you skipped to measure missed profit or saved loss.</p>`;
+          if (badge) badge.textContent = "Discipline: 85/100";
+          return;
+        }
+        let savedCount = 0;
+        box.innerHTML = list.map(it => {
+          const diff = it.now - it.entry;
+          const pct = (diff / it.entry) * 100;
+          const savedLoss = diff <= 0;
+          if (savedLoss) savedCount++;
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/70 border border-slate-800 text-xs">
+              <div>
+                <span class="font-mono font-semibold text-white">${it.sym}</span>
+                <span class="text-[11px] font-mono text-slate-500 ml-1.5">&#8377;${it.entry} &rarr; &#8377;${it.now}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-semibold ${savedLoss ? "text-emerald-400" : "text-amber-400"}">
+                  ${savedLoss ? "Saved Loss" : "Missed"} ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%
+                </span>
+                <button type="button" data-tm-del="${it.id}" class="text-slate-500 hover:text-rose-400 cursor-pointer">&times;</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const score = Math.min(98, Math.max(40, Math.round(55 + (savedCount / list.length) * 40)));
+        if (badge) {
+          badge.textContent = `Discipline: ${score}/100`;
+          badge.className = `text-[11px] font-mono px-2.5 py-1 rounded-full ${score >= 70 ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}`;
+        }
+
+        box.querySelectorAll("button[data-tm-del]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.tmDel);
+            saveTM(loadTM().filter(x => x.id !== id));
+            renderTimeMachine();
+          });
+        });
+      }
+
+      window.addEventListener("load", () => setTimeout(mountPhase2, 700));
+      setInterval(mountPhase2, 2000);
+    })();
+  </script>
+
 </body>
 </html>
