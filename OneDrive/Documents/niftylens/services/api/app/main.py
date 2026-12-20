@@ -101,3 +101,8 @@ def suggest_stocks(q: str = "", limit: int = 8):
     starts = [x for x in items if x["symbol"].lower().startswith(query) or x["name"].lower().startswith(query)]
     contains = [x for x in items if x not in starts and (query in x["symbol"].lower() or query in x["name"].lower())]
     return {"query": q, "results": (starts + contains)[:limit]}
+
+
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok", "service": "NiftyLens API"}
